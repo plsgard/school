@@ -88,7 +88,13 @@ const sfx = {
 const enVoice = createDeviceSource({ lang: 'en', locale: 'en-GB', preferred: ['Daniel', 'Serena', 'Kate', 'Oliver', 'Arthur', 'Martha', 'Stephanie', 'Jamie', 'Google UK English'] });
 const speech = createSpeech({ sources: [enVoice, SILENT_SOURCE], order: ['device', 'silent'] });
 const canSpeak = () => { try { return enVoice.canPlay(); } catch { return false; } };
-const speak = (text) => (text && canSpeak() ? speech.speak({ text }) : Promise.resolve());
+// Safari ends the utterance inside cancel(), which makes stop() throw once it is already silent: nothing to do then.
+const hush = () => { try { speech.stop(); } catch { /* silent already */ } };
+function speak(text) {
+    if (!text || !canSpeak()) return Promise.resolve();
+    hush();
+    return speech.speak({ text });
+}
 // Called inside a tap: iOS only lets a page speak later if it has spoken in a gesture first.
 function unlockVoice() { try { globalThis.speechSynthesis?.speak(new SpeechSynthesisUtterance('')); } catch { /* no voice */ } }
 
@@ -872,7 +878,7 @@ function drawArena(now) {
 }
 
 function leaveArena() {
-    speech.stop();
+    hush();
     arena = null;
     stick.id = null;
     $('hudArena').hidden = true;
