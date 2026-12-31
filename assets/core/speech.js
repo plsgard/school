@@ -19,8 +19,10 @@ export function createSpeech({ sources, order = ['clips', 'device', 'silent'], t
 
     function stop() {
         if (!current) return;
-        current.source.stop();
-        const { done } = current; current = null; done();
+        // Let go of the cue first: Safari ends the utterance inside cancel(), so done() may run before source.stop() returns.
+        const { source, done } = current; current = null;
+        source.stop();
+        done();
     }
 
     function speak(cue) {

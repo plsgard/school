@@ -162,4 +162,27 @@ describe('createDeviceSource', () => {
         const synth = fakeSynth([{ name: 'Thomas', lang: 'fr-FR' }, { name: 'Daniel', lang: 'en-GB' }]);
         assert.deepEqual(createDeviceSource({ synth, lang: 'en', preferred: ['Daniel'] }).listVoices().map(v => v.name), ['Daniel']);
     });
+
+    // Safari fires onend of the utterance being spoken inside cancel() itself, before it returns.
+    function safariSpeech() {
+        const synth = fakeSynth([{ name: 'Thomas', lang: 'fr-FR' }]);
+        let speaking = null;
+        synth.speak = (u) => { synth.spoken.push(u); speaking = u; };
+        synth.cancel = () => { const u = speaking; speaking = null; u?.onend(); };
+        return { synth, speech: createSpeech({ sources: [createDeviceSource({ synth }), SILENT_SOURCE], timeoutMs: () => 50 }) };
+    }
+    test('stop_UtteranceEndsInsideCancel_StopsWithoutThrowing', async () => {
+        const { speech } = safariSpeech();
+        const spoken = speech.speak({ text: 'bonjour' });
+        assert.doesNotThrow(() => speech.stop());
+        await spoken;
+    });
+    test('speak_PreviousUtteranceEndsInsideCancel_SpeaksTheNewCue', async () => {
+        const { synth, speech } = safariSpeech();
+        const first = speech.speak({ text: 'a' });
+        assert.doesNotThrow(() => { speech.speak({ text: 'b' }); });
+        await first;
+        assert.deepEqual(synth.spoken.map(u => u.text), ['a', 'b']);
+        speech.stop();
+    });
 });
