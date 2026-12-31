@@ -85,7 +85,7 @@ const FLAT = {
     rectangle: [[14, 27], [106, 27], [106, 73], [14, 73]],
     losange: [[60, 6], [88, 50], [60, 94], [32, 50]],
     triangle: [[60, 14], [98, 82], [28, 74]],
-    'triangle rectangle': [[24, 20], [24, 82], [100, 82]],
+    'triangle rectangle': [[30, 24], [30, 76], [92, 76]],
     pentagone: regular(5),
     hexagone: regular(6),
 };

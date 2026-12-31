@@ -156,6 +156,8 @@ function buildPicture(spec) {
 }
 // « 3/4 » is written the way he sees it in class: one number above the other.
 const FRACTION = /(\d+|…)\/(\d+|…)/;
+const isFraction = (label) => new RegExp(`^${FRACTION.source}$`).test(label);
+const labelHeight = (label) => (isFraction(label) ? 54 : 34);
 function rich(text) {
     return text.split(new RegExp(FRACTION.source, 'g')).flatMap((part, i, all) => {
         if (i % 3 === 0) return part ? [part] : [];
@@ -608,6 +610,7 @@ function nextQuestion() {
     a.rocks ??= spawnPoints(b.w > 700 ? 3 : 2, b, a.hero, Math.random, 90).map(p => ({ ...p, r: 24 }));
     Object.assign(a.hero, moveInArena(a.hero, 0, 0, HERO_R, b, a.rocks)); // a taller question may have pushed the hero into a rock
     const speed = 26 + 12 * Math.min(3, q.level); // harder questions, never faster gribouilles
+    a.head = Math.max(...q.choices.map(labelHeight)); // room for the labels under the question bar
     a.creatures = spawnPoints(q.choices.length, b, a.hero, Math.random, 64).map((p, i) => {
         const angle = Math.random() * Math.PI * 2;
         return { ...p, r: 26, label: q.choices[i], right: q.choices[i] === q.answer, state: 'live', vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, speed, t: 1 + Math.random() * 2, born: 0 };
@@ -725,7 +728,7 @@ function updateArena(dt) {
             const d = dist(c, o);
             if (d < 130 && d > 0.01) { px += ((c.x - o.x) / d) * (130 - d) * 1.2; py += ((c.y - o.y) / d) * (130 - d) * 1.2; }
         }
-        const p = moveInArena(c, (c.vx + px) * dt, (c.vy + py) * dt, c.r, { x: b.x, y: b.y + 34, w: b.w, h: b.h - 34 }, a.rocks);
+        const p = moveInArena(c, (c.vx + px) * dt, (c.vy + py) * dt, c.r, { x: b.x, y: b.y + a.head, w: b.w, h: b.h - a.head }, a.rocks);
         if (p.hitX) c.vx = -c.vx;
         if (p.hitY) c.vy = -c.vy;
         c.x = p.x; c.y = p.y;
@@ -779,7 +782,7 @@ function drawLabel(c, glow, now) {
     ctx.font = `800 21px ${TEXT}`;
     const frac = c.label.match(new RegExp(`^${FRACTION.source}$`));
     const wide = frac ? Math.max(ctx.measureText(frac[1]).width, ctx.measureText(frac[2]).width) : ctx.measureText(c.label).width;
-    const w = Math.max(40, wide + 22), h = frac ? 54 : 34;
+    const w = Math.max(40, wide + 22), h = labelHeight(c.label);
     const x = clamp(c.x, w / 2 + 6, W - w / 2 - 6);
     const y = c.y - c.r - 7 - h / 2;
     ctx.fillStyle = c.state === 'shield' ? '#c9cfdb' : '#fff';

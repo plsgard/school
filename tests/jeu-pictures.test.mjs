@@ -41,6 +41,12 @@ describe('drawing', () => {
             }
         }
     });
+    test('drawing_TurnedShapes_StayInsideThePanel', () => {
+        for (let turn = 0; turn < 360; turn += 45) {
+            const [, [, a]] = drawing({ kind: 'figure', name: 'triangle rectangle', turn }).nodes;
+            for (const [x, y] of a.points.split(' ').map(p => p.split(',').map(Number))) assert.ok(x >= 3 && x <= 117 && y >= 3 && y <= 97, `turned ${turn}: ${x},${y}`);
+        }
+    });
     test('drawing_Fraction_ColoursNPartsOutOfD', () => {
         for (const shape of ['bar', 'disc']) {
             const fills = drawing({ kind: 'fraction', n: 3, d: 8, shape }).nodes.map(n => n[1].fill);
