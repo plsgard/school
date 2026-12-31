@@ -4,7 +4,7 @@
 
 **Goal:** 23 new skills, an 8th land, a lesson card before each new notion, drawings, an English voice, better-timed reviews.
 
-**Architecture:** the question bank stays pure (`generate(skillId, level, rng, avoid)`), split by subject under `assets/jeu/bank/`. Drawings are pure data (`pictures.js` returns a tree of SVG nodes) that `app.js` turns into DOM. Rules stay in `rules.js`.
+**Architecture:** the question bank stays pure (`generate(skillId, level, rng, avoid)`), split by land under `assets/jeu/bank/`. Drawings are pure data (`pictures.js` returns a tree of SVG nodes) that `app.js` turns into DOM. Rules stay in `rules.js`.
 
 **Tech Stack:** ES modules, canvas, `node:test`. No library, no build.
 
@@ -30,7 +30,7 @@
 
 ### Task 1: Split the bank, drawings as data
 
-**Files:** create `assets/jeu/bank/{tools,maths,francais,anglais}.js`, `assets/jeu/pictures.js`, `tests/jeu-pictures.test.mjs`; modify `assets/jeu/questions.js`, `assets/jeu/app.js`, `jeu.html`, `assets/jeu/jeu.css`, `tests/jeu-questions.test.mjs`.
+**Files:** create `assets/jeu/bank/{tools,nombres,calcul,mesures,verbes,mots,orthographe,anglais}.js` (one file per land; Task 4 adds `monde.js`), `assets/jeu/pictures.js`, `tests/jeu-pictures.test.mjs`; modify `assets/jeu/questions.js`, `assets/jeu/app.js`, `jeu.html`, `assets/jeu/jeu.css`, `tests/jeu-questions.test.mjs`.
 
 **Produces:** question = `{ skill, level, key, prompt, answer, choices, picture?, hear?, say? }`; `key` = prompt + drawing, used by `avoid`. `drawing(spec) → { label, w, h, nodes: [tag, attrs, text?][] }` for `spec.kind` in `clock | fraction | line | bars | table | figure`. `q.clock` becomes `q.picture = { kind: 'clock', h, m }`.
 

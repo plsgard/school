@@ -5,6 +5,7 @@ import {
     MASTERY, FAST, PROBE, PULLBACK, VERSION, askLevel, climbNeed, reachable, gateFront, RUN_QUESTIONS, RUN_BONUS, FRIEND_STARS, BIOMES, CATALOG, HEROES, PORTALS, SPAWN, MAX_STARS,
     defaultState, normalize, skillState, skillStars, biomeStars, totalStars, recordAnswer, composeExpedition, bonusBiome,
     isBonus, withDailyBonus, beginRun, canRun, crystalsFor, finishRun, runsToday, buildable, isSolid, place, remove, buyHero, friends, itemById,
+    NEW_PER_RUN, cardDue, cardRead, drawable,
 } from '../assets/jeu/rules.js';
 import { SKILLS, skillById } from '../assets/jeu/questions.js';
 
@@ -175,6 +176,40 @@ describe('expeditions', () => {
         assert.deepEqual(reviews, [3, 6]);
         assert.deepEqual(reviews.map(i => plan[i].skill).sort(), ['calc.add', 'orth.pluriel']);
     });
+    test('composeExpedition_Reviews_TheSkillsAnsweredLongestAgo', () => {
+        const star = (s, id, on) => clean(FAST).reduce((x) => recordAnswer(x, id, true, undefined, on).state, s);
+        let s = star(defaultState(), 'calc.add', '2026-12-20');
+        s = star(s, 'orth.pluriel', '2026-11-20');
+        s = star(s, 'num.suite', '2026-12-01');
+        s = star(s, 'gram.sujet', '2026-12-30');
+        const plan = composeExpedition({ state: s, biomeId: 'plage', rng: Math.random });
+        assert.deepEqual([plan[3].skill, plan[6].skill], ['orth.pluriel', 'num.suite']);
+        // a skill saved before the dates existed counts as the oldest
+        const old = answer(s, 'calc.sub', clean(FAST));
+        assert.equal(composeExpedition({ state: old, biomeId: 'plage', rng: Math.random })[3].skill, 'calc.sub');
+    });
+    test('drawable_NewNotions_AtMostAFewPerExpedition', () => {
+        const land = BIOMES.find(b => b.id === 'marais').skills;
+        assert.deepEqual(drawable(defaultState(), 'marais'), land.slice(0, NEW_PER_RUN));
+        const met = land.slice(0, 4).reduce((s, id) => answer(s, id, [true]), defaultState());
+        assert.deepEqual(drawable(met, 'marais'), land.slice(0, 4 + NEW_PER_RUN));
+    });
+    test('drawable_SteadyLand_OneNewNotionOnceHeKnowsThree', () => {
+        const land = BIOMES.find(b => b.id === 'volcan').skills;
+        assert.equal(drawable(defaultState(), 'volcan').length, 3);
+        const met = land.slice(0, 4).reduce((s, id) => answer(s, id, [false]), defaultState());
+        assert.deepEqual(drawable(met, 'volcan'), land.slice(0, 5));
+    });
+    test('composeExpedition_EveryLandForANewPlayer_EightQuestionsNeverTwiceInARow', () => {
+        for (const b of BIOMES) {
+            for (let k = 0; k < 40; k++) {
+                const plan = composeExpedition({ state: defaultState(), biomeId: b.id, rng: Math.random });
+                assert.equal(plan.length, RUN_QUESTIONS);
+                assert.equal(new Set(plan.map(p => p.skill)).size <= NEW_PER_RUN, true, b.id);
+                plan.forEach((p, i) => { if (i) assert.notEqual(p.skill, plan[i - 1].skill, b.id); });
+            }
+        }
+    });
     test('bonusBiome_FewestStarsThenLongestAgo_Wins', () => {
         assert.equal(bonusBiome(defaultState()), 'foret');
         assert.equal(bonusBiome({ ...defaultState(), lastPlayed: { foret: day } }), 'mine');
@@ -211,6 +246,26 @@ describe('expeditions', () => {
         assert.equal(canRun(s, '2026-11-14'), true);
         assert.equal(runsToday(beginRun(s, '2026-11-14'), '2026-11-14'), 1);
         assert.equal(canRun({ ...s, settings: { maxRuns: 0 } }, day), true);
+    });
+});
+
+describe('cards', () => {
+    test('cardDue_NewNotion_OnceThenNeverAgain', () => {
+        const s = defaultState();
+        assert.equal(cardDue(s, 'num.fractions', 1), true);
+        const read = cardRead(s, 'num.fractions');
+        assert.equal(cardDue(read, 'num.fractions', 1), false);
+        assert.equal(cardRead(read, 'num.fractions'), read);
+        assert.deepEqual(s.cards, []);
+    });
+    test('cardDue_OldNotion_OnlyFromTheLevelWithSomethingNew', () => {
+        assert.equal(cardDue(defaultState(), 'calc.add', 4), false); // no card
+        assert.equal(cardDue(defaultState(), 'gram.nature', 3), false);
+        assert.equal(cardDue(defaultState(), 'gram.nature', 4), true);
+    });
+    test('normalize_Cards_UnknownAndRepeatedDropped', () => {
+        assert.deepEqual(normalize({ cards: ['num.fractions', 'gone', 'num.fractions'] }).cards, ['num.fractions']);
+        assert.deepEqual(normalize({ cards: 'x' }).cards, []);
     });
 });
 
@@ -290,6 +345,17 @@ describe('normalize', () => {
         const village = { '15,5': 'tree', '15,6': 'tree', '15,7': 'tree', '16,5': 'tree', '16,7': 'tree', '17,5': 'tree', '17,7': 'tree' };
         const s = normalize({ v: VERSION, crystals: 0, village });
         assert.deepEqual([s.village, s.crystals], [village, 0]);
+    });
+    test('normalize_V2Save_KeepsStarsAndOpensTheLeftGate', () => {
+        const village = { '0,6': 'house', '1,6': 'tree', '2,5': 'tree', '2,6': 'fountain', '2,7': 'tree', '1,5': 'tree', '1,7': 'tree', '0,5': 'tree', '0,7': 'tree', '8,3': 'castle' };
+        const skills = { 'gram.nature': { lvl: 3, top: true, best: 3, n: 20, ok: 18, streak: 0, misses: 0, slips: [] }, 'calc.add': { lvl: 4, best: 3, n: 12, ok: 11, streak: 1, misses: 0, slips: [] } };
+        const s = normalize({ v: 2, crystals: 5, hero: 'dog', heroes: ['cat', 'dog'], skills, village });
+        assert.deepEqual([skillStars(s, 'gram.nature'), skillStars(s, 'calc.add'), totalStars(s)], [3, 3, 6]);
+        assert.equal(askLevel(s, 'gram.nature'), 4); // the new level opens
+        assert.ok(reachable(s, PORTALS.find(p => p.biome === 'monde')).has('0,6'));
+        assert.equal(s.crystals, 5 + ['house', 'tree', 'fountain'].reduce((sum, id) => sum + itemById(id).cost, 0));
+        assert.deepEqual([s.village['8,3'], s.hero, s.cards, s.v], ['castle', 'dog', [], 3]);
+        assert.deepEqual(normalize(s), s);
     });
     test('normalize_SaveFromBeforeTheChange_SameStarsEverywhere', () => {
         // a v1 save: levels 1–3, one skill on top, a pending miss, no `slips`

@@ -1,12 +1,17 @@
 // assets/jeu/app.js
 // « L’île des Gribouilles » (jeu.html): the canvas game. Two scenes share one loop:
-//  - the village (walk by tap or keys, seven gates to the biomes, build with crystals, freed friends);
+//  - the village (walk by tap or keys, eight gates to the biomes, build with crystals, freed friends);
 //  - the arena (an expedition: a question on top, each gribouille carries an answer, throw a star at the right one).
-// Rules, questions and geometry are pure modules (rules.js, questions.js, world.js); this file is input, drawing and DOM.
+// A new notion opens with its card (cards.js) before its first question; the cards can be read again at the gates.
+// Rules, questions, cards, drawings and geometry are pure modules (rules.js, questions.js, cards.js, pictures.js,
+// world.js); this file is input, drawing, voice and DOM.
 import { getActiveProfileId, loadGame, saveGame } from '../storage.js';
 import { ensureProfiles, trackProfileId } from '../profiles.js';
 import { holdToActivate } from '../hold.js';
+import { createSpeech, createDeviceSource, SILENT_SOURCE } from '../core/speech.js';
 import * as R from './rules.js';
+import { CARDS } from './cards.js';
+import { drawing } from './pictures.js';
 import { generate, skillById, shuffle } from './questions.js';
 import { dist, toward, clamp, moveInArena, hits, spawnPoints, moveOnGrid, discTiles } from './world.js';
 
@@ -79,6 +84,14 @@ const sfx = {
     tick: () => beep(420, 0.04, 'sine', 0.04),
 };
 
+// ---------------------------------------------------------------- English voice (the device's own; none: no button, no wait)
+const enVoice = createDeviceSource({ lang: 'en', locale: 'en-GB', preferred: ['Daniel', 'Serena', 'Kate', 'Oliver', 'Arthur', 'Martha', 'Stephanie', 'Jamie', 'Google UK English'] });
+const speech = createSpeech({ sources: [enVoice, SILENT_SOURCE], order: ['device', 'silent'] });
+const canSpeak = () => { try { return enVoice.canPlay(); } catch { return false; } };
+const speak = (text) => (text && canSpeak() ? speech.speak({ text }) : Promise.resolve());
+// Called inside a tap: iOS only lets a page speak later if it has spoken in a gesture first.
+function unlockVoice() { try { globalThis.speechSynthesis?.speak(new SpeechSynthesisUtterance('')); } catch { /* no voice */ } }
+
 // ---------------------------------------------------------------- Canvas
 const canvas = $('stage');
 const ctx = canvas.getContext('2d');
@@ -125,6 +138,30 @@ function roundRect(x, y, w, h, r) {
     ctx.arcTo(x, y + h, x, y, r);
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
+}
+
+// ---------------------------------------------------------------- Drawings and fractions
+function buildPicture(spec) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const { label, w, h, nodes } = drawing(spec);
+    const make = (tag, attrs, content) => {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (content != null) n.textContent = content;
+        return n;
+    };
+    const svg = make('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': label, class: `pic-${spec.kind}` });
+    svg.append(...nodes.map(n => make(...n)));
+    return svg;
+}
+// « 3/4 » is written the way he sees it in class: one number above the other.
+const FRACTION = /(\d+|…)\/(\d+|…)/;
+function rich(text) {
+    return text.split(new RegExp(FRACTION.source, 'g')).flatMap((part, i, all) => {
+        if (i % 3 === 0) return part ? [part] : [];
+        if (i % 3 === 2) return [];
+        return [el('span', { class: 'jeu-frac', role: 'img', 'aria-label': `${part} sur ${all[i + 1]}` }, el('span', {}, part), el('span', {}, all[i + 1]))];
+    });
 }
 
 // ---------------------------------------------------------------- Overlays
@@ -449,13 +486,31 @@ function gateDialog(biomeId) {
     const bonus = R.isBonus(state, biomeId, day);
     openDialog(
         el('h1', {}, `${b.emoji} ${b.name}`),
-        el('ul', {}, b.skills.map(id => el('li', {}, el('span', {}, skillById(id).name), el('span', { 'aria-label': `${R.skillStars(state, id)} étoiles sur ${skillById(id).levels}` }, starLine(R.skillStars(state, id), skillById(id).levels))))),
+        el('ul', {}, b.skills.map(id => el('li', {}, CARDS[id]
+            ? el('button', { type: 'button', class: 'jeu-read', 'aria-label': `Lire le parchemin${NBSP}: ${skillById(id).name}`, onclick: () => cardDialog(id, () => gateDialog(biomeId)) }, `📜 ${skillById(id).name}`)
+            : el('span', {}, skillById(id).name), el('span', { 'aria-label': `${R.skillStars(state, id)} étoiles sur ${skillById(id).levels}` }, starLine(R.skillStars(state, id), skillById(id).levels))))),
         bonus && open ? el('p', {}, `✨ Aujourd’hui, les cristaux comptent double ici${NBSP}!`) : null,
         open ? el('p', { class: 'jeu-note' }, `${R.RUN_QUESTIONS} questions. Lance une étoile sur la gribouille qui porte la bonne réponse.`)
             : el('p', {}, `😴 Les gribouilles dorment. Reviens demain${NBSP}! En attendant, tu peux construire ton village.`),
         el('div', { class: 'jeu-actions' },
-            open ? cta('▶ Partir', () => { closeDialog(); startRun(biomeId); }, true) : null,
+            open ? cta('▶ Partir', () => { unlockVoice(); closeDialog(); startRun(biomeId); }, true) : null,
             el('button', { type: 'button', class: 'jeu-cta', 'data-cancel': true, onclick: closeDialog }, open ? 'Pas maintenant' : 'D’accord')),
+    );
+}
+
+// The card of a notion: read once before its first question, then as often as he likes at the gate.
+function cardDialog(id, next) {
+    const card = CARDS[id];
+    openDialog(
+        el('h1', {}, `📜 ${skillById(id).name}`),
+        card.picture ? el('div', { class: 'jeu-picture' }, buildPicture(card.picture)) : null,
+        card.lines.map(line => el('p', { class: 'jeu-line' }, rich(line))),
+        el('div', { class: 'jeu-actions' }, el('button', { type: 'button', class: 'jeu-cta primary', 'data-cancel': true, onclick: () => {
+            state = R.cardRead(state, id);
+            save();
+            closeDialog();
+            next?.();
+        } }, `J’ai compris${NBSP}!`)),
     );
 }
 
@@ -498,22 +553,6 @@ holdToActivate($('parentBtn'), parentDialog);
 // ---------------------------------------------------------------- Arena
 let arena = null;
 
-function buildClock({ h, m }) {
-    const NS = 'http://www.w3.org/2000/svg';
-    const s = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
-    const svg = s('svg', { viewBox: '0 0 100 100', role: 'img', 'aria-label': 'Une horloge' });
-    svg.append(s('circle', { cx: 50, cy: 50, r: 47, fill: '#fff', stroke: '#ffd23f', 'stroke-width': 5 }));
-    for (let i = 1; i <= 12; i++) {
-        const a = (i * Math.PI) / 6;
-        const t = s('text', { x: 50 + Math.sin(a) * 36, y: 50 - Math.cos(a) * 36 + 4.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: '#1d2433', 'font-family': 'system-ui, sans-serif' });
-        t.textContent = String(i);
-        svg.append(t);
-    }
-    const hand = (angle, len, width, color) => s('line', { x1: 50, y1: 50, x2: 50 + Math.sin(angle) * len, y2: 50 - Math.cos(angle) * len, stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' });
-    svg.append(hand(((h % 12) + m / 60) * (Math.PI / 6), 20, 5, '#1d2433'), hand(m * (Math.PI / 30), 31, 3, '#e4572e'), s('circle', { cx: 50, cy: 50, r: 3.5, fill: '#1d2433' }));
-    return svg;
-}
-
 function layoutArena() {
     const top = $('hudArena').getBoundingClientRect().bottom / scale + 6;
     arena.bounds = { x: 8, y: top, w: W - 16, h: Math.max(160, H - top - 8) };
@@ -552,15 +591,16 @@ function nextQuestion() {
     if (a.idx >= a.plan.length) { endRun(true); return; }
     const item = a.plan[a.idx];
     const q = item.q ?? generate(item.skill, R.askLevel(state, item.skill), Math.random, a.asked);
-    a.asked.add(q.prompt);
+    a.asked.add(q.key);
     a.q = q;
     a.firstTry = true;
     a.phase = 'play';
     showProgress();
-    $('prompt').textContent = q.prompt;
+    $('prompt').replaceChildren(...rich(q.prompt));
     $('model').hidden = true;
-    $('clock').hidden = !q.clock;
-    $('clock').replaceChildren(...(q.clock ? [buildClock(q.clock)] : []));
+    $('picture').hidden = !q.picture;
+    $('picture').replaceChildren(...(q.picture ? [buildPicture(q.picture)] : []));
+    offerVoice(q.hear);
     layoutArena();
     const b = a.bounds;
     a.hero.x = clamp(a.hero.x, b.x + HERO_R, b.x + b.w - HERO_R);
@@ -572,7 +612,15 @@ function nextQuestion() {
         const angle = Math.random() * Math.PI * 2;
         return { ...p, r: 26, label: q.choices[i], right: q.choices[i] === q.answer, state: 'live', vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, speed, t: 1 + Math.random() * 2, born: 0 };
     });
+    if (!item.retry && R.cardDue(state, item.skill, q.level)) cardDialog(item.skill); // the game waits behind the card
 }
+
+// 🔈 reads the English of the question; once he has answered (or missed), the English that gives the answer.
+function offerVoice(text) {
+    arena.voice = text ?? null;
+    $('hearBtn').hidden = !text || !canSpeak();
+}
+$('hearBtn').addEventListener('click', () => { if (arena?.voice) speak(arena.voice); });
 
 function throwAt(p) {
     const a = arena;
@@ -613,21 +661,22 @@ function resolveHit(c) {
             a.combo = 0;
             $('combo').hidden = true;
             if (!item.retry) {
-                state = R.recordAnswer(state, item.skill, false, a.q.level).state;
+                state = R.recordAnswer(state, item.skill, false, a.q.level, today()).state;
                 save();
                 a.plan.push({ ...item, retry: true, q: { ...a.q, choices: shuffle(Math.random, a.q.choices) } });
                 showProgress();
             }
         }
         // A miss always ends on the model answer: it is written, and the right gribouille glows.
-        $('model').textContent = `La bonne réponse${NBSP}: ${a.q.answer}`;
+        $('model').replaceChildren(`La bonne réponse${NBSP}: `, ...rich(a.q.answer));
         $('model').hidden = false;
+        if (a.q.say) offerVoice(a.q.say);
         layoutArena(); // the question bar just grew: nothing may hide under it, least of all the right gribouille
         return;
     }
     const clean = a.firstTry;
     if (clean && !item.retry) {
-        const r = R.recordAnswer(state, item.skill, true, a.q.level);
+        const r = R.recordAnswer(state, item.skill, true, a.q.level, today());
         state = r.state;
         if (r.star) { a.starsWon.push(item.skill); sfx.star(); float(c.x, c.y - 60, '⭐ Nouvelle étoile !'.replace(' !', `${NBSP}!`)); }
         save();
@@ -644,6 +693,10 @@ function resolveHit(c) {
     a.creatures = [];
     a.phase = 'between';
     a.wait = 0.8;
+    if (a.q.say && state.settings.sound) { // the English answer is heard to its end before the next question
+        a.talking = true;
+        speak(a.q.say).then(() => { a.talking = false; });
+    }
 }
 
 function updateArena(dt) {
@@ -718,25 +771,31 @@ function updateArena(dt) {
 
     if (a.phase === 'between') {
         a.wait -= dt;
-        if (a.wait <= 0 && !a.gems.length) { a.idx++; nextQuestion(); }
+        if (a.wait <= 0 && !a.gems.length && !(a.talking && a.wait > -4)) { a.talking = false; a.idx++; nextQuestion(); }
     }
 }
 
 function drawLabel(c, glow, now) {
     ctx.font = `800 21px ${TEXT}`;
-    const w = Math.max(40, ctx.measureText(c.label).width + 22);
+    const frac = c.label.match(new RegExp(`^${FRACTION.source}$`));
+    const wide = frac ? Math.max(ctx.measureText(frac[1]).width, ctx.measureText(frac[2]).width) : ctx.measureText(c.label).width;
+    const w = Math.max(40, wide + 22), h = frac ? 54 : 34;
     const x = clamp(c.x, w / 2 + 6, W - w / 2 - 6);
-    const y = c.y - c.r - 24;
+    const y = c.y - c.r - 7 - h / 2;
     ctx.fillStyle = c.state === 'shield' ? '#c9cfdb' : '#fff';
     ctx.strokeStyle = glow ? '#ffb703' : '#1d2433';
     ctx.lineWidth = glow ? 4 + Math.sin(now / 120) : 3;
-    roundRect(x - w / 2, y - 17, w, 34, 14);
+    roundRect(x - w / 2, y - h / 2, w, h, 14);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = c.state === 'shield' ? '#6b7387' : '#1d2433';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(c.label, x, y + 1);
+    if (frac) {
+        ctx.fillText(frac[1], x, y - 11);
+        ctx.fillText(frac[2], x, y + 14);
+        ctx.fillRect(x - wide / 2 - 3, y - 0.5, wide + 6, 2.5);
+    } else ctx.fillText(c.label, x, y + 1);
 }
 
 function drawArena(now) {
@@ -810,6 +869,7 @@ function drawArena(now) {
 }
 
 function leaveArena() {
+    speech.stop();
     arena = null;
     stick.id = null;
     $('hudArena').hidden = true;
@@ -830,7 +890,7 @@ function endRun(finished) {
     const total = R.totalStars(state);
     const newItems = R.CATALOG.filter(i => i.stars > a.starsBefore && i.stars <= total);
     const newFriend = R.friends(state).length > a.friendsBefore ? a.biome.friend : null;
-    const misses = [...new Map(first.filter(r => !r.clean).map(r => [r.q.prompt, r.q])).values()];
+    const misses = [...new Map(first.filter(r => !r.clean).map(r => [r.q.key, r.q])).values()];
     leaveArena();
     if (finished && (a.starsWon.length || newFriend)) sfx.star();
     openDialog(
@@ -841,7 +901,7 @@ function endRun(finished) {
         a.starsWon.length ? el('ul', {}, a.starsWon.map(id => el('li', {}, el('span', {}, `Nouvelle étoile${NBSP}: ${skillById(id).name}`), el('span', {}, '⭐')))) : null,
         newFriend ? el('p', {}, `${newFriend} est libre${NBSP}! Ton nouvel ami s’installe au village.`) : null,
         newItems.length ? el('p', {}, `🔨 Nouveau à construire${NBSP}: ${newItems.map(i => i.emoji ?? i.name).join(' ')}`) : null,
-        misses.length ? [el('h2', {}, `À retenir${NBSP}:`), el('ul', {}, misses.map(q => el('li', { class: 'miss' }, q.prompt, el('b', {}, `✅ ${q.answer}`))))] : null,
+        misses.length ? [el('h2', {}, `À retenir${NBSP}:`), el('ul', {}, misses.map(q => el('li', { class: 'miss' }, q.picture ? el('div', { class: 'jeu-picture' }, buildPicture(q.picture)) : null, rich(q.prompt), el('b', {}, '✅ ', rich(q.answer)))))] : null,
         el('div', { class: 'jeu-actions' }, cta('🏝️ Au village', closeDialog, true)),
     );
 }

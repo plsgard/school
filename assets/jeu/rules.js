@@ -8,7 +8,9 @@
 // a star, a friend or something to build. Only the first throw at a question counts; a replayed miss never does.
 // Placement: the very first question of a skill (outside a steady land) is asked at level PROBE; right on the first
 // throw, the skill starts there (the levels below count as passed); wrong, nothing is held against him.
-import { SKILLS, skillById } from './questions.js';
+// New notions: an expedition brings at most NEW_PER_RUN of them, each one opened by its card (cards.js) read once.
+import { SKILLS, skillById, shuffle } from './questions.js';
+import { CARDS } from './cards.js';
 
 export const MASTERY = 4;
 export const FAST = 2;
@@ -16,15 +18,18 @@ export const PROBE = 2;
 export const PULLBACK = 2;
 export const RUN_QUESTIONS = 8;
 export const FRIEND_STARS = 3;
+export const NEW_PER_RUN = 3;
+const MIN_DRAW = 3; // skills in the draw of an expedition, so that a brand-new player gets some variety
 
 export const BIOMES = [
-    { id: 'foret', name: 'Forêt des Nombres', emoji: '🌲', creature: '👾', prop: '🌲', friend: '🦉', ground: ['#8fce7a', '#84c470'], skills: ['num.compare', 'num.decompose', 'num.suite'] },
-    { id: 'mine', name: 'Mine du Calcul', emoji: '⛏️', creature: '🦇', prop: '⛰️', friend: '🦔', ground: ['#b9a58c', '#ae9a82'], skills: ['calc.add', 'calc.sub', 'calc.tables', 'calc.double'] },
-    { id: 'plage', name: 'Plage des Mesures', emoji: '🏖️', creature: '🐙', prop: '🌴', friend: '🦀', ground: ['#f3dfa2', '#ecd692'], skills: ['mes.heure', 'mes.monnaie', 'mes.unites', 'geo.formes'] },
-    { id: 'volcan', name: 'Volcan des Verbes', emoji: '🌋', creature: '👹', prop: '🌋', friend: '🦎', ground: ['#d99a7c', '#cf8f72'], steady: true, skills: ['conj.present', 'conj.futur', 'conj.imparfait', 'conj.temps'] },
-    { id: 'marais', name: 'Marais des Mots', emoji: '🍄', creature: '👻', prop: '🍄', friend: '🐢', ground: ['#9fc9a8', '#93bf9d'], skills: ['gram.nature', 'gram.sujet', 'lex.contraire', 'lex.synonyme', 'lex.famille', 'lex.alpha'] },
-    { id: 'grotte', name: 'Grotte de l’Orthographe', emoji: '❄️', creature: '🤖', prop: '❄️', friend: '🐧', ground: ['#b7d3ea', '#abc9e2'], skills: ['orth.homophones', 'orth.pluriel', 'orth.accord'] },
-    { id: 'port', name: 'Port de l’Anglais', emoji: '⚓\uFE0F', creature: '🦈', prop: '⛵', friend: '🐬', ground: ['#a6d9cf', '#99cfc4'], skills: ['en.couleurs', 'en.nombres', 'en.animaux', 'en.mots', 'en.jours', 'en.phrases'] },
+    { id: 'foret', name: 'Forêt des Nombres', emoji: '🌲', creature: '👾', prop: '🌲', friend: '🦉', ground: ['#8fce7a', '#84c470'], skills: ['num.compare', 'num.decompose', 'num.suite', 'num.droite', 'num.fractions'] },
+    { id: 'mine', name: 'Mine du Calcul', emoji: '⛏️', creature: '🦇', prop: '⛰️', friend: '🦔', ground: ['#b9a58c', '#ae9a82'], skills: ['calc.add', 'calc.sub', 'calc.tables', 'calc.double', 'calc.malin', 'calc.partage', 'calc.problemes'] },
+    { id: 'plage', name: 'Plage des Mesures', emoji: '🏖️', creature: '🐙', prop: '🌴', friend: '🦀', ground: ['#f3dfa2', '#ecd692'], skills: ['mes.heure', 'mes.monnaie', 'mes.unites', 'geo.formes', 'mes.virgule', 'geo.figures', 'mes.donnees'] },
+    { id: 'volcan', name: 'Volcan des Verbes', emoji: '🌋', creature: '👹', prop: '🌋', friend: '🦎', ground: ['#d99a7c', '#cf8f72'], steady: true, skills: ['conj.present', 'conj.futur', 'conj.imparfait', 'conj.temps', 'conj.infinitif', 'conj.passe'] },
+    { id: 'marais', name: 'Marais des Mots', emoji: '🍄', creature: '👻', prop: '🍄', friend: '🐢', ground: ['#9fc9a8', '#93bf9d'], skills: ['gram.nature', 'gram.sujet', 'lex.contraire', 'lex.synonyme', 'lex.famille', 'lex.alpha', 'gram.phrase', 'lex.prefixes', 'lex.sens'] },
+    { id: 'grotte', name: 'Grotte de l’Orthographe', emoji: '❄️', creature: '🤖', prop: '❄️', friend: '🐧', ground: ['#b7d3ea', '#abc9e2'], skills: ['orth.homophones', 'orth.pluriel', 'orth.accord', 'orth.feminin', 'orth.mots'] },
+    { id: 'port', name: 'Port de l’Anglais', emoji: '⚓\uFE0F', creature: '🦈', prop: '⛵', friend: '🐬', ground: ['#a6d9cf', '#99cfc4'], skills: ['en.couleurs', 'en.nombres', 'en.animaux', 'en.mots', 'en.jours', 'en.phrases', 'en.corps', 'en.meteo', 'en.mois'] },
+    { id: 'monde', name: 'Observatoire du Monde', emoji: '🔭', creature: '👽', prop: '🌍', friend: '🦜', ground: ['#b9b3e6', '#ada6dd'], skills: ['mon.vivant', 'mon.corps', 'mon.matiere', 'mon.espace', 'mon.temps'] },
 ];
 export const biomeById = (id) => BIOMES.find(b => b.id === id);
 const biomeOfSkill = (id) => BIOMES.find(b => b.skills.includes(id));
@@ -37,7 +42,7 @@ export const SPAWN = { x: 9, y: 6 };
 export const PORTALS = [
     { biome: 'foret', x: 3, y: 0 }, { biome: 'mine', x: 9, y: 0 }, { biome: 'plage', x: 14, y: 0 },
     { biome: 'volcan', x: 3, y: 11 }, { biome: 'marais', x: 9, y: 11 }, { biome: 'grotte', x: 14, y: 11 },
-    { biome: 'port', x: COLS - 1, y: 6, since: 2 },
+    { biome: 'port', x: COLS - 1, y: 6, since: 2 }, { biome: 'monde', x: 0, y: 6, since: 3 },
 ];
 // The tile in front of a gate, toward the inside of the island.
 export const gateFront = (p) => ({
@@ -69,6 +74,18 @@ export const CATALOG = [
     { id: 'castle', emoji: '🏰', name: 'Château', cost: 250, stars: 32 },
     { id: 'wheel', emoji: '🎡', name: 'Grande roue', cost: 300, stars: 40 },
     { id: 'rocket', emoji: '🚀', name: 'Fusée', cost: 500, stars: 55 },
+    { id: 'blossom', emoji: '🌸', name: 'Fleur de cerisier', cost: 12, stars: 60 },
+    { id: 'telescope', emoji: '🔭', name: 'Télescope', cost: 90, stars: 66 },
+    { id: 'school', emoji: '🏫', name: 'École', cost: 160, stars: 74 },
+    { id: 'coaster', emoji: '🎢', name: 'Montagnes russes', cost: 350, stars: 82 },
+    { id: 'pagoda', emoji: '🏯', name: 'Château japonais', cost: 300, stars: 92 },
+    { id: 'tower', emoji: '🗼', name: 'Grande tour', cost: 300, stars: 102 },
+    { id: 'dish', emoji: '📡', name: 'Antenne', cost: 150, stars: 112 },
+    { id: 'dinosaur', emoji: '🦕', name: 'Dinosaure', cost: 400, stars: 122 },
+    { id: 'stadium', emoji: '🏟️', name: 'Stade', cost: 450, stars: 132 },
+    { id: 'liberty', emoji: '🗽', name: 'Statue géante', cost: 500, stars: 142 },
+    { id: 'saucer', emoji: '🛸', name: 'Soucoupe volante', cost: 700, stars: 150 },
+    { id: 'trophy', emoji: '🏆', name: 'Trophée', cost: 1000, stars: 155 },
 ];
 export const itemById = (id) => CATALOG.find(i => i.id === id);
 
@@ -76,15 +93,16 @@ export const HEROES = [
     { id: 'cat', emoji: '🐱', cost: 0 }, { id: 'dog', emoji: '🐶', cost: 30 }, { id: 'fox', emoji: '🦊', cost: 60 },
     { id: 'panda', emoji: '🐼', cost: 90 }, { id: 'rabbit', emoji: '🐰', cost: 90 }, { id: 'lion', emoji: '🦁', cost: 150 },
     { id: 'dragon', emoji: '🐲', cost: 220 }, { id: 'robot', emoji: '🤖', cost: 300 }, { id: 'unicorn', emoji: '🦄', cost: 400 },
-    { id: 'wizard', emoji: '🧙', cost: 600 },
+    { id: 'wizard', emoji: '🧙', cost: 600 }, { id: 'tiger', emoji: '🐯', cost: 250 }, { id: 'trex', emoji: '🦖', cost: 750 },
+    { id: 'superhero', emoji: '🦸', cost: 1000 },
 ];
 export const heroById = (id) => HEROES.find(h => h.id === id) ?? HEROES[0];
 
 // ---- State ----
 export const MAX_RUNS_CHOICES = [3, 4, 6, 8, 10, 0]; // 0 = no limit
-export const VERSION = 2;
+export const VERSION = 3;
 export const defaultState = () => ({
-    v: VERSION, crystals: 0, hero: 'cat', heroes: ['cat'], skills: {}, village: {}, day: '', runsToday: 0, runs: 0,
+    v: VERSION, crystals: 0, hero: 'cat', heroes: ['cat'], skills: {}, cards: [], village: {}, day: '', runsToday: 0, runs: 0,
     lastPlayed: {}, bonusDay: '', bonusBiome: '', settings: { maxRuns: 6, sound: true }, seenIntro: false,
 });
 
@@ -101,6 +119,7 @@ export function normalize(raw) {
     s.heroes = [...new Set(['cat', ...(Array.isArray(s.heroes) ? s.heroes : [])])].filter(id => HEROES.some(h => h.id === id));
     if (!s.heroes.includes(s.hero)) s.hero = 'cat';
     s.skills = Object.fromEntries(Object.entries(s.skills ?? {}).filter(([id]) => skillById(id)));
+    s.cards = [...new Set(Array.isArray(s.cards) ? s.cards : [])].filter(id => Object.hasOwn(CARDS, id));
     const from = Number.isInteger(raw?.v) ? raw.v : 1;
     let refund = 0;
     s.village = Object.fromEntries(Object.entries(s.village ?? {}).filter(([k, id]) => {
@@ -182,10 +201,12 @@ export const MAX_STARS = SKILLS.reduce((sum, s) => sum + s.levels, 0);
 
 // First throw at a question of that `level` (default: his level). Returns the new state and whether a star was just
 // won (a first time only). A question above his level is a placement: right moves him there, wrong counts nothing.
-export function recordAnswer(state, skillId, clean, level) {
+// `day` dates the answer: the reviews take the skills answered longest ago.
+export function recordAnswer(state, skillId, clean, level, day) {
     const s = skillState(state, skillId);
     const max = skillById(skillId).levels;
     s.n++;
+    if (day) s.day = day;
     if (level > s.lvl && !s.top) {
         if (clean) Object.assign(s, { ok: s.ok + 1, lvl: Math.min(level, max), streak: 1, misses: 0 });
     } else if (clean) {
@@ -208,12 +229,27 @@ export function recordAnswer(state, skillId, clean, level) {
     return { state: { ...state, skills: { ...state.skills, [skillId]: s } }, star };
 }
 
+// ---- Cards ----
+// The card of a notion opens before the first question that needs it (from level `level` on), once.
+export const cardDue = (state, id, level) => Object.hasOwn(CARDS, id) && !state.cards.includes(id) && level >= (CARDS[id].level ?? 1);
+export const cardRead = (state, id) => (state.cards.includes(id) ? state : { ...state, cards: [...state.cards, id] });
+
 // ---- Expeditions ----
+// The skills an expedition draws from: those he has met, plus the first NEW_PER_RUN new ones of the land in its order
+// (one in a steady land), and never fewer than MIN_DRAW in all.
+export function drawable(state, biomeId) {
+    const { skills, steady } = biomeById(biomeId);
+    const met = skills.filter(id => skillState(state, id).n > 0 || skillStars(state, id) > 0);
+    const fresh = skills.filter(id => !met.includes(id)).slice(0, Math.max(steady ? 1 : NEW_PER_RUN, MIN_DRAW - met.length));
+    return [...met, ...fresh];
+}
+
 // The plan of an expedition: RUN_QUESTIONS skills of the biome, the weakest ones more often and never the same one
 // twice in a row when the biome has several; from the third question on, up to two reviews of skills of other
-// biomes that already have a star (interleaving).
+// biomes that already have a star (interleaving), the ones answered longest ago first.
 export function composeExpedition({ state, biomeId, rng, n = RUN_QUESTIONS }) {
-    const own = biomeById(biomeId).skills;
+    const land = biomeById(biomeId).skills;
+    const own = drawable(state, biomeId);
     const weight = (id) => 1 + skillById(id).levels - skillStars(state, id);
     const plan = [];
     let last = null;
@@ -223,11 +259,12 @@ export function composeExpedition({ state, biomeId, rng, n = RUN_QUESTIONS }) {
         last = pool.find(id => (roll -= weight(id)) < 0) ?? pool[pool.length - 1];
         plan.push({ skill: last, review: false });
     }
-    const others = SKILLS.map(s => s.id).filter(id => !own.includes(id) && skillStars(state, id) > 0);
+    const lastDay = (id) => skillState(state, id).day ?? '';
+    const others = shuffle(rng, SKILLS.map(s => s.id).filter(id => !land.includes(id) && skillStars(state, id) > 0))
+        .sort((a, b) => lastDay(a).localeCompare(lastDay(b))); // a stable sort: the shuffle decides between equal days
     for (const at of [3, 6]) {
         if (!others.length || at >= n) break;
-        const [skill] = others.splice(Math.floor(rng() * others.length), 1);
-        plan[at] = { skill, review: true };
+        plan[at] = { skill: others.shift(), review: true };
     }
     return plan;
 }

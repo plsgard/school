@@ -21,7 +21,18 @@ body.jeu [hidden] { display: none !important; }
 .jeu-row { display: flex; align-items: center; gap: 8px; }
 .jeu-question { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 64px; }
 #prompt { margin: 0; color: #fff; font-size: clamp(22px, 4.2vmin, 38px); font-weight: 800; text-align: center; line-height: 1.25; -webkit-user-select: text; user-select: text; }
-#clock svg { width: clamp(84px, 16vmin, 130px); height: auto; display: block; }
+/* A drawing keeps its proportions: the height is set by kind, the width follows (never more than half the bar). */
+.jeu-picture { flex: 0 1 auto; min-width: 0; }
+.jeu-picture svg { display: block; width: auto; height: clamp(84px, 16vmin, 130px); max-width: min(46vw, 420px); }
+.jeu-picture svg.pic-bars { height: clamp(150px, 25vmin, 210px); }
+.jeu-picture svg.pic-table { height: clamp(110px, 18vmin, 150px); }
+.jeu-picture svg.pic-fraction { height: clamp(56px, 11vmin, 100px); }
+.jeu-card .jeu-picture svg { margin: 6px auto; max-width: 100%; height: 110px; }
+.jeu-card .jeu-picture svg.pic-bars { height: 170px; }
+.jeu-card .jeu-picture svg.pic-fraction { height: 56px; }
+.jeu-frac { display: inline-grid; vertical-align: middle; text-align: center; line-height: 1.05; font-size: .82em; margin: 0 .12em; }
+.jeu-frac > span + span { border-top: .09em solid currentColor; }
+#hearBtn { flex: 0 0 auto; }
 .jeu-model { margin: 0; text-align: center; color: #1d2433; background: #ffd23f; border-radius: 12px; padding: 6px 12px; font-size: clamp(18px, 3.2vmin, 26px); font-weight: 800; align-self: center; }
 
 .jeu-tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; gap: 8px; overflow-x: auto; background: #1d2433ee;
@@ -45,6 +56,8 @@ body.jeu [hidden] { display: none !important; }
 .jeu-card ul { margin: 6px 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .jeu-card li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
 .jeu-card li span:last-child { white-space: nowrap; font-weight: 800; }
+.jeu-card .jeu-line { font-size: 21px; margin: 10px 0; }
+.jeu-read { border: 0; background: none; padding: 4px 0; font: inherit; color: inherit; text-align: left; text-decoration: underline; text-decoration-color: #8ecae6; text-decoration-thickness: 3px; text-underline-offset: 4px; cursor: pointer; }
 .jeu-card li.miss { display: block; background: #fff4d6; border-radius: 12px; padding: 6px 10px; }
 .jeu-card li.miss b { display: block; }
 .jeu-big { font-size: 30px; font-weight: 800; text-align: center; }
