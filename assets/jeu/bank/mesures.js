@@ -19,18 +19,18 @@ function mesHeure(level, rng) {
 
 // Durations: when something ends, or how long a trip lasts (the minutes cross the hour).
 function duration(rng) {
-    const h = int(rng, 8, 17);
     const t = (x) => fmtTime(Math.floor(x / 60), x % 60);
     if (rng() < 0.5) {
         const m = int(rng, 1, 11) * 5;
-        const [what, it, lengths] = pick(rng, [['Le dessin animé', 'il', [25, 30, 35, 40, 45]], ['La récréation', 'elle', [15, 20]],
-            ['Le match', 'il', [40, 45, 50]], ['La cuisson du gâteau', 'elle', [25, 30, 35, 40, 45]], ['La séance de piscine', 'elle', [30, 35, 40, 45]]]);
+        const [what, it, lengths, hours] = pick(rng, [['Le dessin animé', 'il', [25, 30, 35, 40, 45], [8, 9, 16, 17]], ['La récréation', 'elle', [15, 20], [10, 15]],
+            ['Le match', 'il', [40, 45, 50], [10, 14, 15, 16]], ['La cuisson du gâteau', 'elle', [25, 30, 35, 40, 45], [10, 11, 14, 15, 16]], ['La séance de piscine', 'elle', [30, 35, 40, 45], [9, 10, 14, 15]]]);
+        const h = pick(rng, hours);
         const d = pick(rng, lengths);
         const end = h * 60 + m + d;
         return make(rng, `${what} commence à ${fmtTime(h, m)} et dure ${d} min. À quelle heure finit-${it} ?`,
             t(end), shuffle(rng, [t(end + 10), t(end - 10), t(end + 60), fmtTime(h, end % 60)]));
     }
-    const m = int(rng, 6, 11) * 5;
+    const h = int(rng, 8, 17), m = int(rng, 6, 11) * 5;
     const d = int(rng, Math.ceil((65 - m) / 5), 11) * 5; // m + d > 60: the trip crosses the hour
     const end = h * 60 + m + d;
     // 10 h 15 − 9 h 40 done like 1015 − 940 gives d + 40: the classic mistake
@@ -53,8 +53,8 @@ function mesMonnaie(level, rng) {
         return make(rng, `${e} € + ${coins[0]} c + ${coins[1]} c = …`, fmtMoney(sum), [sum + 10, sum - 10, sum + 100, sum + 5].map(fmtMoney));
     }
     if (level === 4) { // two steps: add the prices, then the change
-        const [x, y] = shuffle(rng, [['Un livre', 'un livre'], ['Un stylo', 'un stylo'], ['Une gomme', 'une gomme'], ['Un cahier', 'un cahier'], ['Une glace', 'une glace'], ['Un ballon', 'un ballon'], ['Une BD', 'une BD']]).slice(0, 2);
-        const a = int(rng, 15, 129) * 10, b = int(rng, 5, 59) * 10;
+        const [x, y] = shuffle(rng, [['Un livre', 'un livre', 50, 95], ['Un stylo', 'un stylo', 11, 35], ['Une gomme', 'une gomme', 5, 19], ['Un cahier', 'un cahier', 12, 45], ['Une glace', 'une glace', 15, 45], ['Un ballon', 'un ballon', 50, 95], ['Une BD', 'une BD', 80, 99]]).slice(0, 2);
+        const a = int(rng, x[2], x[3]) * 10, b = int(rng, y[2], y[3]) * 10;
         const bill = a + b < 1000 ? 1000 : 2000;
         const back = bill - a - b;
         return make(rng, `${x[0]} coûte ${fmtMoney(a)} et ${y[1]} ${fmtMoney(b)}. Je paie avec un billet de ${fmtMoney(bill)}. On me rend…`, fmtMoney(back),
@@ -121,7 +121,7 @@ const GEO = [
     [2, 'Un pentagone a … côtés.', '5', '6', '4'], [2, 'Un hexagone a … côtés.', '6', '5', '8'], [2, 'Un cube a … faces.', '6', '4', '8'],
     [2, 'Quelle figure a 4 côtés égaux et 4 angles droits ?', 'le carré', 'le rectangle', 'le triangle', 'le cercle'],
     [2, 'Quelle figure a 3 côtés ?', 'le triangle', 'le carré', 'le cercle'],
-    [3, 'Un cube a … sommets.', '8', '6', '12'], [3, 'Un cube a … arêtes.', '12', '8', '6'], [3, 'Un pavé droit a … faces.', '6', '8', '4'],
+    [3, 'Un cube a … sommets.', '8', '6', '12'], [3, 'Un cube a … arêtes.', '12', '8', '6'], [3, 'Un pavé a … faces.', '6', '8', '4'],
     [3, 'Un polygone à 4 côtés est un…', 'quadrilatère', 'triangle', 'pentagone'],
     [3, "Le trait qui va du centre au bord d'un cercle est le…", 'rayon', 'diamètre', 'côté'],
 ];
@@ -175,7 +175,7 @@ function mesDonnees(level, rng) {
         const form = int(rng, 0, 3);
         if (form < 2) return numeric(rng, `Combien d'enfants ont choisi ${names[i][1]} ?`, values[i], values.filter((_, k) => k !== i), { picture });
         const best = form === 2 ? Math.max(...values) : Math.min(...values);
-        return make(rng, form === 2 ? 'Que préfèrent les enfants ?' : 'Quel est le choix le plus rare ?', names[values.indexOf(best)][1], names.map(x => x[1]), { picture });
+        return make(rng, form === 2 ? 'Que préfèrent les enfants ?' : "Qu'est-ce que les enfants ont le moins choisi ?", names[values.indexOf(best)][1], names.map(x => x[1]), { picture });
     }
     if (level === 2 && rng() < 0.5) { // some bars stop halfway between two lines
         const { names, values, picture } = chart(rng, 10);
@@ -194,7 +194,7 @@ function mesDonnees(level, rng) {
     const picture = { kind: 'table', cols, rows };
     const r = pick(rng, rows), c = int(rng, 1, 2);
     if (level === 2) return numeric(rng, `Combien de ${cols[c - 1].toLowerCase()} viennent à l'école ${r[0]} ?`, r[c], shuffle(rng, rows.flatMap(x => x.slice(1)).filter(v => v !== r[c])), { picture });
-    if (rng() < 0.5) return numeric(rng, `Combien d'élèves viennent à l'école ${r[0]} en tout ?`, r[1] + r[2], [r[1], r[2], r[2] - r[1], r[1] + r[2] + 10], { picture });
+    if (rng() < 0.5) return numeric(rng, `En tout, combien d'élèves viennent à l'école ${r[0]} ?`, r[1] + r[2], [r[1], r[2], r[2] - r[1], r[1] + r[2] + 10], { picture });
     const sum = rows.reduce((s, x) => s + x[c], 0);
     return numeric(rng, `Combien y a-t-il de ${cols[c - 1].toLowerCase()} en tout ?`, sum, [rows.reduce((s, x) => s + x[3 - c], 0), sum - r[c], sum + 10, sum + 1], { picture });
 }

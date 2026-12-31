@@ -52,7 +52,7 @@ const ACCORD = [
     [4, 'Mes cousines sont ___.', 'gentilles', 'gentils', 'gentille'], [4, 'Les fleurs du jardin sont ___.', 'belles', 'beaux', 'belle'],
     [4, 'Le frère de mes amies ___ grand.', 'est', 'sont', 'es'], [4, 'Elles sont ___ de partir.', 'contentes', 'contents', 'contente'],
     [4, 'Ma sœur et moi ___ au parc.', 'jouons', 'jouent', 'joue'], [4, 'Les élèves de la classe ___.', 'chantent', 'chante', 'chantes'],
-    [1, 'une ___ souris', 'grise', 'gris', 'grises'], [1, 'des ballons ___', 'ronds', 'rond', 'ronde'], [1, 'une porte ___', 'ouverte', 'ouvert', 'ouverts'], [1, 'un ___ chien', 'grand', 'grande', 'grands'],
+    [1, 'une souris ___', 'grise', 'gris', 'grises'], [1, 'des ballons ___', 'ronds', 'rond', 'ronde'], [1, 'une porte ___', 'ouverte', 'ouvert', 'ouverts'], [1, 'un ___ chien', 'grand', 'grande', 'grands'],
     [2, 'des chaussures ___', 'neuves', 'neufs', 'neuve'], [2, 'de ___ histoires', 'longues', 'longs', 'longue'], [2, 'des garçons ___', 'polis', 'polies', 'poli'], [2, 'une soupe ___', 'chaude', 'chaud', 'chaudes'],
     [3, 'Nous ___ au ballon.', 'jouons', 'jouont', 'jouent'], [3, 'Les fleurs ___ au printemps.', 'poussent', 'pousse', 'pousses'], [3, 'Zoé ___ la fenêtre.', 'ferme', 'fermes', 'ferment'],
     [4, 'Le bruit des voitures ___ le bébé.', 'réveille', 'réveillent', 'réveilles'], [4, 'Zoé et sa sœur sont ___.', 'prêtes', 'prêts', 'prête'], [4, 'Dans le ciel ___ des oiseaux.', 'volent', 'vole', 'voles'],

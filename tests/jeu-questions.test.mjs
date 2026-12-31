@@ -276,7 +276,7 @@ describe('new notions', () => {
                 const p = q.prompt;
                 if (kind === 'bars') {
                     if (p.startsWith('Que préfèrent')) assert.equal(of(q.answer), Math.max(...values));
-                    else if (p.includes('rare')) assert.equal(of(q.answer), Math.min(...values));
+                    else if (p.includes('le moins choisi')) assert.equal(of(q.answer), Math.min(...values));
                     else if (p.includes('de plus')) { const [x, y] = p.split(' que '); assert.equal(value(q.answer), of(x) - of(y), p); }
                     else assert.equal(value(q.answer), p.includes('en tout') ? values.reduce((a, b) => a + b) : of(p), p);
                     return;

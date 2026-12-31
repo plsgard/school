@@ -122,8 +122,8 @@ function enPhrases(level, rng) {
 
 // ---- Le corps et les habits, la météo et les émotions, les mois et les saisons ----
 
-const EN_BODY = [['👁️', 'eye'], ['👂', 'ear'], ['👃', 'nose'], ['👄', 'mouth'], ['👋', 'hand'], ['🦶', 'foot'], ['🦵', 'leg'], ['💪', 'arm'], ['🦷', 'tooth']];
-const EN_CLOTHES = [['👖', 'trousers'], ['👗', 'dress'], ['🧦', 'socks'], ['👟', 'shoes'], ['🧥', 'coat'], ['🧤', 'gloves'], ['🎩', 'hat'], ['🧣', 'scarf']];
+const EN_BODY = [['👁️', 'eye'], ['👂', 'ear'], ['👃', 'nose'], ['👄', 'mouth'], ['✋', 'hand'], ['🦶', 'foot'], ['🦵', 'leg'], ['💪', 'arm'], ['🦷', 'tooth']];
+const EN_CLOTHES = [['👖', 'trousers'], ['👗', 'dress'], ['🧦', 'socks'], ['👟👟', 'shoes'], ['🧥', 'coat'], ['🧤', 'gloves'], ['🎩', 'hat'], ['🧣', 'scarf']];
 const EN_BODY_FR = [['la tête', 'head'], ['les cheveux', 'hair'], ['le nez', 'nose'], ['la bouche', 'mouth'], ["l'oreille", 'ear'], ["l'œil", 'eye'],
     ['le bras', 'arm'], ['la main', 'hand'], ['la jambe', 'leg'], ['le pied', 'foot'], ['le doigt', 'finger'], ['le genou', 'knee']];
 const EN_CLOTHES_FR = [['le pantalon', 'trousers'], ['la robe', 'dress'], ['les chaussettes', 'socks'], ['les chaussures', 'shoes'], ['le manteau', 'coat'],
@@ -145,7 +145,7 @@ function enCorps(level, rng) {
 }
 
 const EN_SKY = [['☀️', "It's sunny"], ['🌧️', "It's raining"], ['☁️', "It's cloudy"], ['❄️', "It's snowing"], ['🌬️', "It's windy"], ['⛈️', "It's stormy"]];
-const EN_SKY_FR = [['il fait beau', "It's sunny"], ['il pleut', "It's raining"], ['il neige', "It's snowing"], ['il y a du vent', "It's windy"], ['il fait chaud', "It's hot"], ['il fait froid', "It's cold"], ["c'est nuageux", "It's cloudy"]];
+const EN_SKY_FR = [['il y a du soleil', "It's sunny"], ['il pleut', "It's raining"], ['il neige', "It's snowing"], ['il y a du vent', "It's windy"], ['il fait chaud', "It's hot"], ['il fait froid', "It's cold"], ["c'est nuageux", "It's cloudy"]];
 // Weather that goes together is never offered as a wrong answer: rain clouds are cloudy too, a sunny day can be hot.
 const EN_SKY_NEAR = [["It's raining", "It's cloudy", "It's stormy"], ["It's snowing", "It's cold"], ["It's sunny", "It's hot"], ["It's windy", "It's stormy"], ["It's snowing", "It's cloudy"]];
 const skyApart = (list, item) => list.filter(x => x === item || !EN_SKY_NEAR.some(g => g.includes(x[1]) && g.includes(item[1])));
@@ -171,7 +171,7 @@ const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July
 const FR_MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const month = (i) => EN_MONTHS[(i + 12) % 12];
 const EN_DATES = [['Christmas is in ___.', 'December', 'July', 'March', 'May'], ['Halloween is in ___.', 'October', 'January', 'April', 'June'],
-    ['The first month is ___.', 'January', 'December', 'March', 'July'], ['The last month is ___.', 'December', 'January', 'June', 'October']];
+    ['The first month of the year is ___.', 'January', 'December', 'March', 'July'], ['The last month of the year is ___.', 'December', 'January', 'June', 'October']];
 const EN_SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 const FR_SEASONS = ['le printemps', "l'été", "l'automne", "l'hiver"];
 function enSaisons(level, rng) {

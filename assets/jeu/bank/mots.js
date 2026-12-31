@@ -88,9 +88,9 @@ const FAMILLES = [
     [1, 'dent', 'dentiste', 'danse', 'dessin'], [1, 'lait', 'laitier', 'laine', 'laid'], [1, 'jardin', 'jardinier', 'janvier', 'jambon'],
     [1, 'chant', 'chanteur', 'champ', 'chance'], [1, 'fleur', 'fleuriste', 'fleuve', 'flèche'],
     [2, 'terre', 'enterrer', 'terrible', 'terminer'], [2, 'mer', 'marin', 'mère', 'merci'], [2, 'froid', 'refroidir', 'froisser', 'frotter'],
-    [2, 'long', 'longueur', 'lundi', 'loin'], [2, 'grand', 'grandir', 'grange', 'gronder'], [2, 'lent', 'ralentir', 'lentille', 'lancer'],
+    [2, 'long', 'longueur', 'lundi', 'lourd'], [2, 'grand', 'grandir', 'grange', 'gronder'], [2, 'lent', 'ralentir', 'lentille', 'lancer'],
     [2, 'courir', 'coureur', 'courage', 'couronne'],
-    [1, 'danse', 'danseur', 'dentiste', 'dimanche'], [1, 'chat', 'chaton', 'château', 'chapeau'], [1, 'poire', 'poirier', 'poireau', 'poisson'], [1, 'boulanger', 'boulangerie', 'bouger', 'boule'], [1, 'neige', 'enneigé', 'nager', 'noix'],
+    [1, 'danse', 'danseur', 'dentiste', 'dimanche'], [1, 'chat', 'chaton', 'château', 'chapeau'], [1, 'poire', 'poirier', 'poireau', 'poisson'], [1, 'boulanger', 'boulangerie', 'bouger', 'bouton'], [1, 'neige', 'enneigé', 'nager', 'noix'],
     [2, 'main', 'manuel', 'maison', 'demain'], [2, 'vent', 'ventilateur', 'ventre', 'vendre'], [2, 'fort', 'renforcer', 'forêt', 'forme'], [2, 'chaud', 'réchauffer', 'chaussure', 'échouer'], [2, 'port', 'aéroport', 'porc', 'portrait'], [2, 'peuple', 'peupler', 'peur', 'peut-être'],
 ];
 
@@ -129,7 +129,7 @@ const TRANSFORMS = [
     ['Il dort.', 'négative', 'Il ne dort pas', 'Il dort pas', 'Il ne pas dort'], ['Tu cours.', 'négative', 'Tu ne cours pas', 'Tu cours pas', 'Tu ne pas cours'],
     ['Il a faim.', 'négative', "Il n'a pas faim", 'Il a pas faim', 'Il ne a pas faim'], ["J'ai peur.", 'négative', "Je n'ai pas peur", "J'ai pas peur", "J'ai ne pas peur"],
     ['Il est là.', 'négative', "Il n'est pas là", 'Il est pas là', 'Il ne est pas là'], ['On joue.', 'négative', 'On ne joue pas', 'On joue pas', 'On ne pas joue'],
-    ['Cours !', 'négative', 'Ne cours pas', 'Cours pas', 'Ne pas cours'],
+    ['Cours !', 'négative', 'Ne cours pas !', 'Cours pas !', 'Ne pas cours !'],
     ['Tu ris.', 'négative', 'Tu ne ris pas', 'Tu ris pas', 'Tu ne pas ris'],
     ['Tu viens.', 'interrogative', 'Viens-tu ?', 'Viens tu ?', 'Tu-viens ?'], ['Il dort.', 'interrogative', 'Dort-il ?', 'Dort il ?', 'Il-dort ?'],
     ['Vous jouez.', 'interrogative', 'Jouez-vous ?', 'Jouez vous ?', 'Vous-jouez ?'], ['Elle mange.', 'interrogative', 'Mange-t-elle ?', 'Mange-elle ?', 'Elle-mange ?'],
@@ -137,7 +137,7 @@ const TRANSFORMS = [
 ];
 function gramPhrase(level, rng) {
     if (level === 1) { const [p, type] = pick(rng, TYPES); return make(rng, `« ${p} » C'est une phrase…`, type, ['déclarative', 'interrogative', 'impérative']); }
-    if (level === 2) { const [p, form] = pick(rng, FORMS); return make(rng, `« ${p} » Cette phrase est à la forme…`, form, ['affirmative', 'négative', 'exclamative']); }
+    if (level === 2) { const [p, form] = pick(rng, FORMS); return make(rng, `« ${p} » Cette phrase est à la forme…`, form, ['négative', form === 'exclamative' ? 'interrogative' : 'exclamative', form === 'exclamative' ? '' : 'affirmative'].filter(Boolean)); } // « Comme il fait beau ! » is affirmative too: never offered
     const [p, asked, right, ...wrong] = pick(rng, TRANSFORMS);
     return make(rng, asked === 'négative' ? `« ${p} » Mets cette phrase à la forme négative.` : `« ${p} » Transforme cette phrase en question.`, right, wrong);
 }
@@ -147,7 +147,7 @@ function gramPhrase(level, rng) {
 const PREFIXES = [
     [1, '« Lire encore une fois », c\'est…', 'relire', 'élire', 'délire'], [1, "« Faire encore une fois », c'est…", 'refaire', 'défaire', 'parfaire'], [1, "« Dire encore une fois », c'est…", 'redire', 'prédire', 'médire'],
     [1, 'Le préfixe du mot « impossible », c\'est…', 'im-', 'pos-', '-ible'], [1, "Le préfixe du mot « décoller », c'est…", 'dé-', 'col-', '-er'], [1, "Le préfixe du mot « invisible », c'est…", 'in-', 'vis-', '-ible'],
-    [1, "Le préfixe du mot « malheureux », c'est…", 'mal-', 'heur-', '-eux'], [1, "Le préfixe du mot « relire », c'est…", 're-', 'li-', '-ire'], [1, "« Enlever la colle », c'est…", 'décoller', 'recoller', 'coller'],
+    [1, "Le préfixe du mot « malheureux », c'est…", 'mal-', 'heur-', '-eux'], [1, "Le préfixe du mot « relire », c'est…", 're-', 'li-', '-ire'], [1, "« Détacher ce qui est collé », c'est…", 'décoller', 'recoller', 'coller'],
     [1, "Quelqu'un qui n'est pas heureux est…", 'malheureux', 'heureusement', 'bienheureux'], [1, "Une chose qu'on ne peut pas voir est…", 'invisible', 'visible', 'prévisible'],
     [2, 'Celui qui vend des fleurs est un…', 'fleuriste', 'fleurier', 'fleureur'], [2, "L'arbre qui donne des poires est un…", 'poirier', 'poireau', 'poirette'], [2, "L'arbre qui donne des cerises est un…", 'cerisier', 'cerisette', 'cerisiste'],
     [2, 'Une petite maison est une…', 'maisonnette', 'maisonnier', 'maisonneuse'], [2, 'Une petite cloche est une…', 'clochette', 'clocher', 'clochière'], [2, 'Une petite fille est une…', 'fillette', 'filleule', 'fillière'],
@@ -156,7 +156,7 @@ const PREFIXES = [
     [3, "Qui n'est pas patient est…", 'impatient', 'inpatient', 'dépatient'], [3, "Qui n'est pas régulier est…", 'irrégulier', 'inrégulier', 'dérégulier'], [3, "Ce qu'on n'arrive pas à lire est…", 'illisible', 'inlisible', 'délisible'],
     [3, "Qui n'est pas adroit est…", 'maladroit', 'inadroit', 'déadroit'], [3, "Qui n'est pas content est…", 'mécontent', 'incontent', 'décontent'], [3, 'Qui ne bouge pas est…', 'immobile', 'inmobile', 'démobile'],
     [3, "« De façon rapide », c'est…", 'rapidement', 'rapidemment', 'rapidemant'], [3, "« Avec douceur », c'est…", 'doucement', 'douceument', 'douxment'], [3, "« De façon lente », c'est…", 'lentement', 'lentment', 'lentemant'],
-    [3, 'Le nom de la famille de « propre », c\'est la…', 'propreté', 'propreter', 'proprerie'], [3, 'Le nom de la famille de « beau », c\'est la…', 'beauté', 'beautée', 'bellerie'], [3, "« Mettre de l'ordre à nouveau », c'est…", 'réorganiser', 'inorganiser', 'désorganiser'],
+    [3, 'Dans la famille de « propre », le nom, c\'est la…', 'propreté', 'propreter', 'proprerie'], [3, 'Dans la famille de « beau », le nom, c\'est la…', 'beauté', 'beautée', 'bellerie'], [3, "« Organiser à nouveau », c'est…", 'réorganiser', 'inorganiser', 'désorganiser'],
 ];
 
 // ---- Le sens des mots ----
@@ -177,7 +177,7 @@ const FIGURES = [
     ['Avoir la tête dure', 'être têtu', 'être costaud', 'être blessé'], ['Mettre les pieds dans le plat', 'faire une gaffe', 'se laver', 'danser'],
 ];
 // [familier, courant, soutenu]
-const REGISTERS = [['bouquin', 'livre', 'ouvrage'], ['baraque', 'maison', 'demeure'], ['bosser', 'travailler', 'œuvrer'], ['bagnole', 'voiture', 'automobile'], ['godasses', 'chaussures', 'souliers'],
+const REGISTERS = [['bouquin', 'livre', 'ouvrage'], ['baraque', 'maison', 'demeure'], ['bosser', 'travailler', 'œuvrer'], ['chiper', 'voler', 'dérober'], ['moche', 'laid', 'disgracieux'],
     ['trouille', 'peur', 'effroi'], ['bouffer', 'manger', 'se restaurer'], ['se grouiller', 'se dépêcher', 'se hâter'], ['rigoler', 'rire', "s'esclaffer"], ['crevé', 'fatigué', 'harassé']];
 function lexSens(level, rng) {
     if (level === 1) { const [list, answer, ...wrong] = pick(rng, GENERIC); return make(rng, `${list} sont des…`, answer, wrong); }

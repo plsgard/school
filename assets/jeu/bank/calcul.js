@@ -169,7 +169,7 @@ const PROBLEMS = {
         (n) => { const [k, p] = [n(3, 6), n(4, 12)]; return [`Ana a ${k * p} images. Elle en a ${k} fois plus que Paul. Combien Paul en a-t-il ?`, p, k * p - k, k * p * k]; },
         (n) => { const [k, p] = [n(3, 5), n(3, 9)]; return [`Un chêne mesure ${k * p} m. Un pommier est ${k} fois moins haut. Combien de mètres mesure le pommier ?`, p, k * p - k, k * p * k]; },
         (n) => { const [a, b, c, d] = [n(2, 5), n(5, 8), n(3, 7), n(2, 4)]; return [`Au restaurant, il y a ${a} tables de ${b} personnes et ${c} tables de ${d} personnes. Combien y a-t-il de places en tout ?`, a * b + c * d, a + b + c + d, (a + c) * (b + d)]; },
-        (n) => { const [a, b] = [n(2, 4), n(3, 7)]; return [`J'ai ${a} pantalons et ${b} tee-shirts. Combien de tenues différentes puis-je faire ?`, a * b, a + b, a * b + a]; },
+        (n) => { const [a, b] = [n(2, 4), n(3, 7)]; return [`J'ai ${a} pantalons et ${b} tee-shirts. Une tenue, c'est un pantalon et un tee-shirt. Combien de tenues différentes puis-je faire ?`, a * b, a + b, a * b + a]; },
         (n) => { const [k, b, a] = [n(3, 6), 10 * n(2, 8), n(110, 480)]; return [`Une école a ${a} cahiers. Elle commande ${k} cartons de ${b} cahiers. Combien de cahiers aura-t-elle en tout ?`, a + k * b, a + k + b, a + b]; },
     ],
 };
