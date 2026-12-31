@@ -1,0 +1,79 @@
+{
+  "id": "cellules",
+  "label": "Les cellules des êtres vivants · SVT chapitre 2",
+  "source": "SVT 6e, chapitre 2 : le bilan du chapitre (document du professeur) et les observations au microscope faites en classe. Les rôles du cytoplasme et de la membrane, la levure et la paramécie ne sont pas dans le bilan : à vérifier dans le cahier.",
+  "exam": "2027-01-06",
+  "groups": [
+    {
+      "id": "questions", "kind": "qa", "label": "Le bilan en questions", "consigne": "Réponds par une phrase.",
+      "items": [
+        { "id": "constitues", "q": "De quoi sont constitués tous les êtres vivants ?",
+          "a": "Tous les êtres vivants sont constitués de cellules.",
+          "keys": [["cellules", "cellule"]],
+          "wrong": ["Tous les êtres vivants sont constitués d’os et de muscles.", "Tous les êtres vivants sont constitués de microbes.", "Tous les êtres vivants sont constitués de racines et de feuilles."] },
+        { "id": "cellule", "q": "Qu’est-ce qu’une cellule ?",
+          "a": "Une cellule est un « sac » microscopique ; tous les êtres vivants en sont constitués.",
+          "keys": [["sac", "sacs", "microscopique", "microscopiques", "petite", "petit", "minuscule", "constitue", "constituent", "constitués", "composés"], ["vivants", "vivant"]],
+          "cloze": "microscopique",
+          "wrong": ["Une cellule est un organe du corps, comme le cœur.", "Une cellule est un animal microscopique qui vit dans l’eau.", "Une cellule est une partie du microscope."] },
+        { "id": "composition", "q": "De quoi est composée une cellule ?",
+          "a": "Une cellule est composée d’un noyau, d’un cytoplasme et d’une membrane cytoplasmique.",
+          "keys": [["noyau"], ["cytoplasme"], ["membrane"]],
+          "cloze": "cytoplasme",
+          "wrong": ["Une cellule est composée d’un noyau, d’une coquille et d’un jaune.", "Une cellule est composée d’une tête, d’un corps et de pattes.", "Une cellule est composée d’un cytoplasme et de plusieurs microbes."] },
+        { "id": "unicellulaire", "q": "Que veut dire « unicellulaire » ? Donne un exemple.",
+          "a": "Un être vivant unicellulaire est constitué d’une seule cellule, comme les microbes.",
+          "keys": [["seule", "une cellule", "1 cellule", "unique"], ["microbes", "microbe", "bactérie", "levure", "paramécie", "amibe"]],
+          "cloze": "seule",
+          "wrong": ["Un être vivant unicellulaire est constitué de plusieurs cellules, comme les animaux.", "Un être vivant unicellulaire est constitué d’une seule cellule, comme les plantes.", "Un être vivant unicellulaire n’a pas de cellules, comme les microbes."] },
+        { "id": "pluricellulaire", "q": "Que veut dire « pluricellulaire » ? Donne un exemple.",
+          "a": "Un être vivant pluricellulaire est constitué de plusieurs cellules, comme les animaux et les végétaux.",
+          "keys": [["plusieurs", "beaucoup", "nombreuses", "millions", "milliards"], ["animaux", "animal", "végétaux", "végétal", "plantes", "plante", "humain", "humains", "homme", "hommes", "arbre", "chêne", "oignon", "cheval", "triton", "chien", "chat"]],
+          "wrong": ["Un être vivant pluricellulaire est constitué d’une seule cellule, comme les microbes.", "Un être vivant pluricellulaire est constitué de plusieurs cellules, comme les microbes.", "Un être vivant pluricellulaire est constitué d’une seule grande cellule, comme les animaux."] },
+        { "id": "difference", "q": "Quelle différence de forme vois-tu entre les cellules des animaux et celles des végétaux ?",
+          "a": "Les cellules des animaux sont plus arrondies que celles des végétaux.",
+          "keys": [["arrondies", "arrondie", "rondes", "ronde", "rectangulaires"], ["animaux sont plus arrondies", "animaux sont arrondies", "animaux sont plus rondes", "animaux sont rondes", "animales sont plus arrondies", "animales sont arrondies", "animales sont plus rondes", "animales sont rondes", "végétaux sont moins", "végétales sont moins", "végétaux sont rectangulaires", "végétaux sont plus rectangulaires", "végétales sont rectangulaires", "végétales sont plus rectangulaires"]],
+          "wrong": ["Les cellules des animaux ont un noyau, celles des végétaux n’en ont pas.", "Les cellules des végétaux sont plus arrondies que celles des animaux.", "Il n’y en a pas : elles ont exactement la même forme."] },
+        { "id": "microscope", "q": "Avec quel instrument observe-t-on des cellules ? Pourquoi ?",
+          "a": "Avec un microscope, car les cellules sont trop petites pour être vues à l’œil nu.",
+          "keys": [["microscope"], ["petites", "petite", "microscopiques", "invisibles", "œil nu", "minuscules", "pas les voir", "voit pas", "peut pas voir"]],
+          "wrong": ["Avec des jumelles, car les cellules sont trop loin.", "Avec une balance, car les cellules sont trop légères.", "Avec un thermomètre, car les cellules sont trop chaudes."] },
+        { "id": "membrane", "q": "Comment s’appelle l’enveloppe qui entoure la cellule ?",
+          "a": "C’est la membrane cytoplasmique.",
+          "keys": [["membrane"]],
+          "wrong": ["C’est le noyau.", "C’est le cytoplasme.", "C’est la peau."] },
+        { "id": "cytoplasme", "q": "Comment s’appelle ce qui remplit la cellule, autour du noyau ?",
+          "a": "C’est le cytoplasme.",
+          "keys": [["cytoplasme"]],
+          "wrong": ["C’est la membrane.", "C’est le sang.", "C’est le microbe."] }
+      ]
+    },
+    {
+      "id": "uni-pluri", "kind": "sort", "label": "Une ou plusieurs cellules", "consigne": "Une seule cellule ou plusieurs ?",
+      "cats": [{ "id": "uni", "label": "Unicellulaire", "emoji": "🦠" }, { "id": "pluri", "label": "Pluricellulaire", "emoji": "🌳" }],
+      "items": [
+        { "id": "microbe", "label": "un microbe", "cat": "uni" },
+        { "id": "triton", "label": "un triton", "cat": "pluri" },
+        { "id": "bacterie", "label": "une bactérie", "cat": "uni" },
+        { "id": "oignon", "label": "un oignon", "cat": "pluri" },
+        { "id": "levure", "label": "une levure", "cat": "uni" },
+        { "id": "cheval", "label": "un cheval", "cat": "pluri" },
+        { "id": "paramecie", "label": "une paramécie", "cat": "uni" },
+        { "id": "humain", "label": "un être humain", "cat": "pluri" },
+        { "id": "chene", "label": "un chêne", "cat": "pluri" }
+      ]
+    },
+    {
+      "id": "animale-vegetale", "kind": "sort", "label": "Cellule animale ou végétale", "consigne": "Cellules animales ou végétales ?",
+      "cats": [{ "id": "animale", "label": "Animales", "emoji": "🐸" }, { "id": "vegetale", "label": "Végétales", "emoji": "🌿" }],
+      "items": [
+        { "id": "peau-triton", "label": "la peau de triton", "cat": "animale" },
+        { "id": "peau-oignon", "label": "la peau d’oignon", "cat": "vegetale" },
+        { "id": "arrondies", "label": "les cellules plus arrondies", "cat": "animale" },
+        { "id": "petale", "label": "un pétale de rose", "cat": "vegetale" },
+        { "id": "muscle", "label": "un muscle de souris", "cat": "animale" },
+        { "id": "feuille", "label": "une feuille de chêne", "cat": "vegetale" }
+      ]
+    }
+  ]
+}

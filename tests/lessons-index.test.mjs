@@ -110,6 +110,10 @@ describe('validateLesson', () => {
         const l = copy(); l.exam = '23/11/2026';
         assert.equal(validateLesson(l).length, 1);
     });
+    test('validateLesson_KeyReadsAsALittleWordWithoutItsAccent_ReportsIt', () => {
+        const l = copy(); qa(l).items[0].keys[0].push('né');
+        assert.ok(validateLesson(l).some(e => e.includes('little word')));
+    });
     test('validateLesson_WrongDuplicatesOrEqualsTheAnswer_ReportsIt', () => {
         const l = copy(); qa(l).items[0].wrong[1] = qa(l).items[0].wrong[0];
         assert.equal(validateLesson(l).length, 1);

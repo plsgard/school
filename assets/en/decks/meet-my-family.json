@@ -1,0 +1,130 @@
+{
+  "id": "meet-my-family",
+  "label": "Meet my family · la famille",
+  "source": "Cours d’anglais de décembre 2026 (cahier de textes) : les mots de la famille, le cas possessif, les déterminants possessifs, BE (questions, réponses courtes, négations), l’arbre de la famille Addams, décrire quelqu’un ; présentation orale d’un membre de la famille. HAVE se révise avec le paquet « Have got / have ». Les adjectifs et l’arbre des Addams (Fester = frère de Gomez) sont les plus courants : à vérifier dans le cahier.",
+  "exam": "2027-01-05",
+  "groups": [
+    {
+      "id": "words", "kind": "spell", "label": "Les mots de la famille", "consigne": "Écris ce mot en anglais.",
+      "strict": { "case": false },
+      "items": [
+        { "id": "mother", "cue": "la mère", "en": ["mother", "the mother"], "slips": ["moter", "mothere", "mather"] },
+        { "id": "father", "cue": "le père", "en": ["father", "the father"], "slips": ["fater", "farther", "fazer"] },
+        { "id": "brother", "cue": "le frère", "en": ["brother", "the brother"], "slips": ["broder", "brothere", "brater"] },
+        { "id": "sister", "cue": "la sœur", "en": ["sister", "the sister"], "slips": ["sisteur", "sistere", "cister"] },
+        { "id": "son", "cue": "le fils", "en": ["son", "the son"], "slips": ["sun", "sonn", "soon"] },
+        { "id": "daughter", "cue": "la fille (de ses parents)", "en": ["daughter", "the daughter"], "slips": ["dauther", "daugther", "dauter"] },
+        { "id": "grandmother", "cue": "la grand-mère", "en": ["grandmother", "the grandmother"], "slips": ["grand mother", "granmother", "bigmother"] },
+        { "id": "grandfather", "cue": "le grand-père", "en": ["grandfather", "the grandfather"], "slips": ["grand father", "granfather", "bigfather"] },
+        { "id": "aunt", "cue": "la tante", "en": ["aunt", "the aunt"], "slips": ["ant", "aunte", "tant"] },
+        { "id": "uncle", "cue": "l’oncle", "en": ["uncle", "the uncle"], "slips": ["oncle", "unkle", "uncel"] },
+        { "id": "cousin", "cue": "le cousin, la cousine", "en": ["cousin", "the cousin"], "slips": ["cousine", "cusin", "cosin"] },
+        { "id": "husband", "cue": "le mari", "en": ["husband", "the husband"], "slips": ["husban", "housband", "usband"] },
+        { "id": "wife", "cue": "l’épouse, la femme de quelqu’un", "en": ["wife", "the wife"], "slips": ["wive", "whife", "wif"] },
+        { "id": "nephew", "cue": "le neveu", "en": ["nephew", "the nephew"], "slips": ["neveu", "nefew", "nephiew"] },
+        { "id": "niece", "cue": "la nièce", "en": ["niece", "the niece"], "slips": ["neice", "nice", "nièce"] },
+        { "id": "stepmother", "cue": "la belle-mère (la nouvelle femme du père)", "en": ["stepmother", "the stepmother", "step-mother"], "slips": ["stepmoter", "beautiful mother", "stemother"] },
+        { "id": "half-brother", "cue": "le demi-frère (un seul parent en commun)", "en": ["half brother", "half-brother", "the half brother", "the half-brother"], "slips": ["alf brother", "half broder", "demi brother"] }
+      ]
+    },
+    {
+      "id": "possessives", "kind": "grammar", "label": "My, your, his, her…", "consigne": "Choisis le bon mot.",
+      "items": [
+        { "id": "her-name-emma", "en": ["She is my aunt. Her name is Emma."], "gap": "She is my aunt. ___ name is Emma.", "answer": "Her", "options": ["Her", "His", "She"] },
+        { "id": "his-name-jack", "en": ["He is my uncle. His name is Jack."], "gap": "He is my uncle. ___ name is Jack.", "answer": "His", "options": ["His", "Her", "He"] },
+        { "id": "his-sister-lisa", "en": ["Bart is a boy. Lisa is his sister."], "gap": "Bart is a boy. Lisa is ___ sister.", "answer": "his", "options": ["his", "her", "he"] },
+        { "id": "her-brother-bart", "en": ["Lisa is a girl. Bart is her brother."], "gap": "Lisa is a girl. Bart is ___ brother.", "answer": "her", "options": ["her", "his", "she"] },
+        { "id": "their-parents", "en": ["Bart and Lisa love their parents."], "gap": "Bart and Lisa love ___ parents.", "answer": "their", "options": ["their", "they", "there"] },
+        { "id": "your-name", "en": ["Hello! What is your name?"], "gap": "Hello! What is ___ name?", "answer": "your", "options": ["your", "you", "you're"] },
+        { "id": "its-name-rex", "en": ["The dog is big. Its name is Rex."], "gap": "The dog is big. ___ name is Rex.", "answer": "Its", "options": ["Its", "It's", "It"] }
+      ]
+    },
+    {
+      "id": "be", "kind": "grammar", "label": "BE : phrases, questions, réponses", "consigne": "Choisis la bonne forme de BE.",
+      "items": [
+        { "id": "i-am-eleven", "en": ["I am eleven years old."], "gap": "I ___ eleven years old.", "answer": "am", "options": ["am", "have", "is"] },
+        { "id": "she-is-aunt", "en": ["She is my aunt."], "gap": "She ___ my aunt.", "answer": "is", "options": ["is", "are", "has"] },
+        { "id": "they-are-grandparents", "en": ["They are my grandparents."], "gap": "They ___ my grandparents.", "answer": "are", "options": ["are", "is", "have"] },
+        { "id": "is-he-cousin", "en": ["Is he your cousin?"], "gap": "___ he your cousin?", "answer": "Is", "options": ["Is", "Are", "Does"] },
+        { "id": "yes-she-is", "en": ["Is she your sister? — Yes, she is."], "gap": "Is she your sister? — Yes, she ___.", "answer": "is", "options": ["is", "has", "does"] },
+        { "id": "no-he-isnt", "en": ["Is Homer shy? — No, he isn't."], "gap": "Is Homer shy? — No, he ___.", "answer": "isn't", "options": ["isn't", "hasn't", "aren't"] },
+        { "id": "no-im-not", "en": ["Are you tall? — No, I'm not."], "gap": "Are you tall? — No, ___.", "answer": "I'm not", "options": ["I'm not", "I amn't", "I haven't"] },
+        { "id": "we-arent-lazy", "en": ["We aren't lazy: we work a lot."], "gap": "We ___ lazy: we work a lot.", "answer": "aren't", "options": ["aren't", "isn't", "haven't"] }
+      ]
+    },
+    {
+      "id": "adjectives", "kind": "spell", "label": "Décrire quelqu’un", "consigne": "Écris cet adjectif en anglais.",
+      "strict": { "case": false },
+      "items": [
+        { "id": "funny", "cue": "drôle", "en": ["funny"], "slips": ["funy", "fonny", "funney"] },
+        { "id": "kind", "cue": "gentil, gentille (k…)", "en": ["kind"], "slips": ["kaind", "kin", "king"] },
+        { "id": "shy", "cue": "timide (s…)", "en": ["shy"], "slips": ["chy", "shay", "shie"] },
+        { "id": "clever", "cue": "intelligent, malin (c…)", "en": ["clever"], "slips": ["cleaver", "clevere", "klever"] },
+        { "id": "lazy", "cue": "paresseux", "en": ["lazy"], "slips": ["lasy", "laisy", "lazzy"] },
+        { "id": "friendly", "cue": "amical, sympathique (f…)", "en": ["friendly"], "slips": ["frendly", "freindly", "friendy"] },
+        { "id": "quiet", "cue": "calme, silencieux (q…)", "en": ["quiet"], "slips": ["quite", "quit", "kwiet"] },
+        { "id": "talkative", "cue": "bavard (t…)", "en": ["talkative"], "slips": ["talkatif", "talktive", "tolkative"] },
+        { "id": "tall", "cue": "grand (la taille)", "en": ["tall"], "slips": ["tal", "toll", "taule"] },
+        { "id": "short", "cue": "petit (la taille) (s…t)", "en": ["short"], "slips": ["shor", "chort", "shirt"] }
+      ]
+    },
+    {
+      "id": "present", "kind": "write", "label": "Présenter quelqu’un", "consigne": "Écris cette phrase en anglais (elle sert aussi pour l’oral : lis-la à voix haute).",
+      "strict": { "punct": false },
+      "items": [
+        { "id": "this-is-my-aunt", "cue": "Voici ma tante.", "en": ["This is my aunt.", "Here is my aunt.", "Here's my aunt."],
+          "slips": ["This is my ant.", "It is me aunt.", "This my aunt."] },
+        { "id": "her-name-is-emma", "cue": "Elle s’appelle Emma.", "en": ["Her name is Emma.", "Her name's Emma.", "She is called Emma.", "She's called Emma."],
+          "slips": ["His name is Emma.", "She name is Emma.", "She calls Emma."] },
+        { "id": "his-name-is-jack", "cue": "Il s’appelle Jack.", "en": ["His name is Jack.", "His name's Jack.", "He is called Jack.", "He's called Jack."],
+          "slips": ["Her name is Jack.", "He name is Jack.", "He calls Jack."] },
+        { "id": "she-is-thirty-two", "cue": "Elle a trente-deux ans.", "en": ["She is thirty-two years old.", "She's thirty-two years old.", "She is thirty-two.", "She's thirty-two.", "She is thirty two years old.", "She's thirty two years old.", "She is 32 years old.", "She's 32 years old.", "She is 32.", "She's 32."],
+          "slips": ["She has thirty-two years.", "She has thirty-two years old.", "She is thirty-two years."] },
+        { "id": "her-birthday", "cue": "Son anniversaire est le 3 mai. (une femme)", "hear": "Her birthday is on May the third.", "en": ["Her birthday is on May 3rd.", "Her birthday is May 3rd.", "Her birthday's on May 3rd.", "Her birthday is on the 3rd of May.", "Her birthday is the 3rd of May.", "Her birthday is on 3rd May.", "Her birthday is on May the 3rd.", "Her birthday is on May the third.", "Her birthday is on the third of May.", "Her birthday is 3rd May."],
+          "slips": ["His birthday is on May 3rd.", "Her birthday is on May 3th.", "Her birthday has May 3rd."] },
+        { "id": "she-is-funny-and-kind", "cue": "Elle est drôle et gentille.", "en": ["She is funny and kind.", "She's funny and kind.", "She is funny and nice.", "She's funny and nice."],
+          "slips": ["She has funny and kind.", "Her is funny and kind.", "She is fun and kind."] },
+        { "id": "she-is-not-shy", "cue": "Elle n’est pas timide.", "en": ["She isn't shy.", "She is not shy.", "She's not shy."],
+          "slips": ["She hasn't shy.", "She not is shy.", "She doesn't shy."] },
+        { "id": "his-favourite-colour", "cue": "Sa couleur préférée est le vert. (un homme)", "en": ["His favourite colour is green.", "His favorite color is green.", "His favourite colour's green."],
+          "slips": ["Her favourite colour is green.", "His colour favourite is green.", "His favourite colour is the green."] },
+        { "id": "she-has-two-brothers", "cue": "Elle a deux frères.", "en": ["She has two brothers.", "She has got two brothers.", "She's got two brothers.", "She has 2 brothers.", "She has got 2 brothers.", "She's got 2 brothers."],
+          "slips": ["She have two brothers.", "She is two brothers.", "She has two brother."] },
+        { "id": "he-has-no-sister", "cue": "Il n’a pas de sœur.", "en": ["He hasn't got a sister.", "He doesn't have a sister.", "He has not got a sister.", "He does not have a sister.", "He hasn't got any sisters.", "He doesn't have any sisters.", "He has no sister.", "He has no sisters.", "He has got no sister.", "He's got no sister.", "He's got no sisters."],
+          "slips": ["He haven't got a sister.", "He don't have a sister.", "He isn't a sister."] }
+      ]
+    },
+    {
+      "id": "possessive-case", "kind": "write", "label": "Le cas possessif ’s", "consigne": "Écris en anglais avec ’s.",
+      "strict": { "punct": false },
+      "items": [
+        { "id": "toms-brother", "cue": "le frère de Tom", "en": ["Tom's brother"],
+          "slips": ["Brother's Tom", "Tom brother", "the brother's Tom"] },
+        { "id": "my-mothers-sister", "cue": "la sœur de ma mère", "en": ["my mother's sister", "My mother's sister", "my mum's sister", "my mom's sister"],
+          "slips": ["my sister's mother", "my mother sister", "the sister's my mother"] },
+        { "id": "gomez-father", "cue": "Gomez est le père de Wednesday.", "en": ["Gomez is Wednesday's father."],
+          "slips": ["Gomez is father's Wednesday.", "Wednesday is Gomez's father.", "Gomez is Wednesday father."] },
+        { "id": "morticia-wife", "cue": "Morticia est la femme de Gomez.", "en": ["Morticia is Gomez's wife.", "Morticia is Gomez' wife."],
+          "slips": ["Morticia is wife's Gomez.", "Gomez is Morticia's wife.", "Morticia is Gomez's woman."] },
+        { "id": "fester-uncle", "cue": "Fester est l’oncle de Pugsley.", "en": ["Fester is Pugsley's uncle."],
+          "slips": ["Fester is uncle's Pugsley.", "Pugsley is Fester's uncle.", "Fester is Pugsley's aunt."] },
+        { "id": "wednesday-niece", "cue": "Wednesday est la nièce de Fester.", "en": ["Wednesday is Fester's niece."],
+          "slips": ["Wednesday is niece's Fester.", "Fester is Wednesday's niece.", "Wednesday is Fester's nephew."] }
+      ]
+    },
+    {
+      "id": "questions", "kind": "write", "label": "Poser une question, répondre", "consigne": "Écris-le en anglais.",
+      "strict": { "punct": false, "spelling": true },
+      "items": [
+        { "id": "is-she-your-sister", "cue": "Est-elle ta sœur ?", "en": ["Is she your sister?"],
+          "slips": ["She is your sister?", "Is her your sister?", "Does she your sister?"] },
+        { "id": "yes-she-is", "cue": "Est-elle ta sœur ? → Oui. (réponse courte)", "en": ["Yes, she is."],
+          "slips": ["Yes, she's.", "Yes, she has.", "Yes, her is."] },
+        { "id": "no-they-arent", "cue": "Sont-ils tes cousins ? → Non. (réponse courte)", "en": ["No, they aren't.", "No, they are not.", "No, they're not."],
+          "slips": ["No, they isn't.", "No, they haven't.", "No, they don't."] },
+        { "id": "how-old-is-he", "cue": "Quel âge a-t-il ?", "en": ["How old is he?", "How old's he?"],
+          "slips": ["How old has he?", "What age has he?", "How old he is?"] }
+      ]
+    }
+  ]
+}

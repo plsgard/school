@@ -8,10 +8,14 @@
 // card. Card ids follow the English shape `<lesson>-<group>/<item>#<skill>`; an item id is never renamed.
 import { flattenLesson } from '../en/decks/index.js';
 import { EN_LADDER } from '../en/ladder.js';
-import { checkSentence, clozeOf } from './qa.js';
+import { checkSentence, clozeOf, fold } from './qa.js';
 
 // Lesson ids per subject, the current lesson first.
-export const SUBJECTS = { svt: ['alimentation-humaine'], physique: ['volume-et-masse'] };
+export const SUBJECTS = {
+    svt: ['reproduction-animaux', 'cellules', 'alimentation-humaine'],
+    histoire: ['cites-grecques'],
+    physique: ['matiere-et-proprietes', 'volume-et-masse'],
+};
 
 // The English ladder plus 'qa': other subjects run on the English lesson engine with this table.
 export const LESSON_LADDER = {
@@ -21,6 +25,8 @@ export const LESSON_LADDER = {
 };
 
 const SKILLS = { qa: 'answer', sort: 'sort' };
+// Accents are dropped, so a key like "né" would match the "ne" of any negation.
+const LITTLE_WORDS = new Set(['a', 'au', 'ce', 'de', 'des', 'du', 'en', 'et', 'la', 'le', 'les', 'ne', 'ou', 'pas', 'sa', 'se', 'un', 'une']);
 
 // flattenLesson keeps the English deck shape; a sort group also needs its categories.
 export const flattenSubjectLesson = (lesson) =>
@@ -62,6 +68,7 @@ export function validateLesson(lesson) {
                 if ((it.wrong ?? []).length < 3) errors.push(`${at(it)}: needs 3 wrong answers`);
                 else if (new Set([it.a, ...it.wrong]).size !== it.wrong.length + 1) errors.push(`${at(it)}: wrong answers repeat each other or the answer`);
                 if (checkSentence(it.keys, it.a).outcome !== 'right') errors.push(`${at(it)}: the answer fails its own keys`);
+                for (const k of it.keys.flat()) if (LITTLE_WORDS.has(fold(k))) errors.push(`${at(it)}: key "${k}" matches an everyday little word`);
                 if (!clozeOf(it)) errors.push(it.cloze ? `${at(it)}: cloze "${it.cloze}" is not a whole word of the answer` : `${at(it)}: no key written in the answer (cloze)`);
                 for (const w of it.wrong ?? []) if (checkSentence(it.keys, w).outcome === 'right') errors.push(`${at(it)}: wrong answer passes the keys: ${w}`);
             }
