@@ -122,7 +122,7 @@ function numSuite(level, rng) {
 
 // ---- Fractions (at most 1, denominator at most 12, as in the CE2 programme) ----
 
-const FRACTION_NAMES = { 2: 'demi', 3: 'tiers', 4: 'quart', 5: 'cinquième', 6: 'sixième', 8: 'huitième', 10: 'dixième' };
+const FRACTION_NAMES = { 2: 'demi', 3: 'tiers', 4: 'quart', 5: 'cinquième', 6: 'sixième', 8: 'huitième' };
 const fractionInWords = (n, d) => `${UNITS[n]} ${FRACTION_NAMES[d]}${n > 1 && d !== 3 ? 's' : ''}`;
 // `wrong` holds [n, d] pairs; one worth as much as the answer is dropped (2/4 is not a wrong answer for 1/2).
 function fractions(rng, prompt, [n, d], wrong, extra) {
@@ -176,7 +176,7 @@ function numFractions(level, rng) {
 // ---- The number line: how much is one interval worth, then where is the arrow ----
 
 const onLine = (rng, { from, step, ticks, labelled, at }) => numeric(rng, 'Quel nombre montre la flèche ?', from + at * step,
-    shuffle(rng, [from + at, from + (at + 1) * step, from + (at - 1) * step, from + at * (step === 1 ? 10 : step / 5), from + at * step * 10].filter(x => Number.isInteger(x) && x !== from + at * step && x <= 10000)),
+    shuffle(rng, [from + at, from + (at + 1) * step, from + (at - 1) * step, from + at * (step / 5), from + at * step * 10].filter(x => Number.isInteger(x) && x !== from + at * step && x <= 10000)),
     { picture: { kind: 'line', ticks, labels: labelled.map(i => [i, fmt(from + i * step)]), at } });
 function numDroite(level, rng) {
     const at = pick(rng, [1, 2, 3, 4, 6, 7, 8, 9]);

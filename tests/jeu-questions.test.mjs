@@ -210,6 +210,32 @@ describe('new notions', () => {
             });
         }
     });
+    test('generate_FractionsInWords_NameTheAnswer', () => {
+        const names = { demi: 2, tiers: 3, quart: 4, quarts: 4, 'cinquième': 5, 'cinquièmes': 5, 'sixième': 6, 'sixièmes': 6, 'huitième': 8, 'huitièmes': 8 };
+        const counts = { un: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7 };
+        let seen = 0;
+        run('num.fractions', 1, 400, (q) => {
+            const m = q.prompt.match(/«\u00a0(\S+) (\S+)\u00a0» s’écrit/);
+            if (!m) return;
+            seen++;
+            assert.equal(q.answer, `${counts[m[1]]}/${names[m[2]]}`, q.prompt);
+        });
+        assert.ok(seen > 60);
+    });
+    test('generate_MesUnites_ConversionsAreRight', () => {
+        const unit = { mm: 1, cm: 10, dm: 100, m: 1000, km: 1000000, g: 1, kg: 1000, t: 1000000, cL: 1, dL: 10, L: 100, min: 1, h: 60, c: 1, '€': 100 };
+        let seen = 0;
+        for (let level = 1; level <= 4; level++) {
+            run('mes.unites', level, 300, (q) => {
+                const m = q.prompt.match(/^((?:[\d\u00a0]+ \S+ ?)+)= … (\S+)$/);
+                if (!m) return;
+                seen++;
+                const total = [...m[1].matchAll(/([\d\u00a0]+) (\S+)/g)].reduce((sum, [, n, u]) => sum + value(n) * unit[u], 0);
+                assert.equal(value(q.answer) * unit[m[2]], total, q.prompt);
+            });
+        }
+        assert.ok(seen > 700, String(seen));
+    });
     test('generate_NumDroite_ArrowPointsAtTheAnswer', () => {
         for (let level = 1; level <= 3; level++) {
             run('num.droite', level, 200, (q) => {

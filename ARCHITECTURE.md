@@ -718,7 +718,7 @@ flowchart LR
 
 **Cards** (`cardDue`): the card opens over the arena before the first question of the notion at a level that needs it, and `state.cards` remembers it was read. The new last level of `gram.nature` and the new units of `mes.unites` have one too, so a child who already knows those skills still gets the lesson.
 
-**English voice**: 🔈 speaks `hear` at any time and `say` once he has answered or missed. On a hit `say` is spoken at once and the next question waits for its end (4 s at most). It is muted with the sound, except for a tap on 🔈. No English voice on the device: no button, no wait. iOS needs a first utterance inside a tap: « ▶ Partir » does it.
+**English voice**: 🔈 speaks `hear` at any time and `say` after a miss. On a hit `say` is spoken at once and the next question waits for its end (4 s at most). It is muted with the sound, except for a tap on 🔈. No English voice on the device: no button, no wait. iOS needs a first utterance inside a tap: « ▶ Partir » does it.
 
 **Rules for the child**: no lives, no timer, no score (stars and crystals); a miss always ends on the model answer and never blocks; a revealed answer is not praised; removing a building refunds it; `settings.maxRuns` (parent corner, long-press ⚙️, default 6) caps expeditions per day while building stays open.
 

@@ -263,6 +263,13 @@ describe('cards', () => {
         assert.equal(cardDue(defaultState(), 'gram.nature', 3), false);
         assert.equal(cardDue(defaultState(), 'gram.nature', 4), true);
     });
+    test('cardDue_AtHisLevel_WaitsForTheLevelTheCardIsFor', () => {
+        // app.js marks a card as read at the gate only when it is due at his level
+        const s = answer(defaultState(), 'gram.nature', [true]);
+        assert.equal(cardDue(s, 'gram.nature', askLevel(s, 'gram.nature')), false);
+        const top = { ...s, skills: { 'gram.nature': { lvl: 4, best: 3, n: 20, ok: 18, streak: 0, misses: 0, top: false, slips: [] } } };
+        assert.equal(cardDue(top, 'gram.nature', askLevel(top, 'gram.nature')), true);
+    });
     test('normalize_Cards_UnknownAndRepeatedDropped', () => {
         assert.deepEqual(normalize({ cards: ['num.fractions', 'gone', 'num.fractions'] }).cards, ['num.fractions']);
         assert.deepEqual(normalize({ cards: 'x' }).cards, []);

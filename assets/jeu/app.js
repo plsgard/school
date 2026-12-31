@@ -161,11 +161,11 @@ function buildPicture(spec) {
     return svg;
 }
 // « 3/4 » is written the way he sees it in class: one number above the other.
-const FRACTION = /(\d+|…)\/(\d+|…)/;
-const isFraction = (label) => new RegExp(`^${FRACTION.source}$`).test(label);
-const labelHeight = (label) => (isFraction(label) ? 54 : 34);
+const FRACTIONS = /(\d+|…)\/(\d+|…)/g; // in a text
+const FRACTION = /^(\d+|…)\/(\d+|…)$/; // a whole label
+const labelHeight = (label) => (FRACTION.test(label) ? 54 : 34);
 function rich(text) {
-    return text.split(new RegExp(FRACTION.source, 'g')).flatMap((part, i, all) => {
+    return text.split(FRACTIONS).flatMap((part, i, all) => {
         if (i % 3 === 0) return part ? [part] : [];
         if (i % 3 === 2) return [];
         return [el('span', { class: 'jeu-frac', role: 'img', 'aria-label': `${part} sur ${all[i + 1]}` }, el('span', {}, part), el('span', {}, all[i + 1]))];
@@ -182,12 +182,11 @@ function tip(text, ms = 2600) {
     tipTimer = setTimeout(() => { $('tip').hidden = true; }, ms);
 }
 function openDialog(...children) {
-    keys.clear();
-    stick.id = null;
+    letGo();
     dialogOpen = true;
     $('card').replaceChildren(...children.flat().filter(Boolean));
     $('dialog').hidden = false;
-    $('card').querySelector('button.primary, button')?.focus({ preventScroll: true });
+    ($('card').querySelector('button.primary') ?? $('card').querySelector('button'))?.focus({ preventScroll: true });
     $('card').scrollTop = 0;
 }
 function closeDialog() { dialogOpen = false; $('dialog').hidden = true; }
@@ -226,6 +225,8 @@ function keyDir() {
 // Arena, touch: a finger on the left part of the screen is a floating joystick; a short tap anywhere throws.
 const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0, moved: false, t0: 0 };
 const STICK_R = 54;
+// A dialog can open under his thumb (a lesson card): nothing stays held, or the hero would run on by himself.
+function letGo() { keys.clear(); Object.assign(stick, { id: null, x: 0, y: 0 }); }
 // Village, build mode: dragging pans the camera, a tap builds.
 const drag = { id: null, sx: 0, sy: 0, camX: 0, camY: 0, moved: false };
 
@@ -506,7 +507,8 @@ function gateDialog(biomeId) {
     );
 }
 
-// The card of a notion: read once before its first question, then as often as he likes at the gate.
+// The card of a notion: read once before its first question, then as often as he likes at the gate. Read at the gate
+// before he has reached the level it is for, it still opens when that level comes.
 function cardDialog(id, next) {
     const card = CARDS[id];
     openDialog(
@@ -514,8 +516,7 @@ function cardDialog(id, next) {
         card.picture ? el('div', { class: 'jeu-picture' }, buildPicture(card.picture)) : null,
         card.lines.map(line => el('p', { class: 'jeu-line' }, rich(line))),
         el('div', { class: 'jeu-actions' }, el('button', { type: 'button', class: 'jeu-cta primary', 'data-cancel': true, onclick: () => {
-            state = R.cardRead(state, id);
-            save();
+            if (R.cardDue(state, id, R.askLevel(state, id))) { state = R.cardRead(state, id); save(); }
             closeDialog();
             next?.();
         } }, `J’ai compris${NBSP}!`)),
@@ -624,7 +625,7 @@ function nextQuestion() {
     if (!item.retry && R.cardDue(state, item.skill, q.level)) cardDialog(item.skill); // the game waits behind the card
 }
 
-// 🔈 reads the English of the question; once he has answered (or missed), the English that gives the answer.
+// 🔈 reads the English of the question; after a miss, the English that gives the answer.
 function offerVoice(text) {
     arena.voice = text ?? null;
     $('hearBtn').hidden = !text || !canSpeak();
@@ -786,7 +787,7 @@ function updateArena(dt) {
 
 function drawLabel(c, glow, now) {
     ctx.font = `800 21px ${TEXT}`;
-    const frac = c.label.match(new RegExp(`^${FRACTION.source}$`));
+    const frac = c.label.match(FRACTION);
     const wide = frac ? Math.max(ctx.measureText(frac[1]).width, ctx.measureText(frac[2]).width) : ctx.measureText(c.label).width;
     const w = Math.max(40, wide + 22), h = labelHeight(c.label);
     const x = clamp(c.x, w / 2 + 6, W - w / 2 - 6);
@@ -880,7 +881,7 @@ function drawArena(now) {
 function leaveArena() {
     hush();
     arena = null;
-    stick.id = null;
+    letGo();
     $('hudArena').hidden = true;
     $('hudVillage').hidden = false;
     village.target = null;
