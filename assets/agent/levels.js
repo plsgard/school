@@ -249,13 +249,19 @@ const solids = [
     b('crate', 57, -71, 2, 2, 1), b('crate', 57, -73, 2, 2, 2),
     b('stall', 45, -32, 4, 2, 1, { color: 0xe76f51 }), b('stall', 57, -32, 4, 2, 1, { color: 0x2a9d8f }),
     b('stall', 69, -32, 4, 2, 1, { color: 0xe9c46a }), b('stall', 81, -32, 4, 2, 1, { color: 0xf4a261 }),
-    // Clock Square, radio tower and power station (phase 2: scenery for now).
+    // Power station (west, physics): the station, its two cooling towers, a crate.
+    b('building', -112, 58, 22, 16, 6, { color: 0x6c757d, sign: 'POWER STATION' }),
+    b('tower', -130, 52, 7, 7, 11, { color: 0xdfe3e8 }), b('tower', -130, 62, 7, 7, 11, { color: 0xdfe3e8 }),
+    b('crate', -98, 64, 2, 2, 1),
+    // Greek temple (east, history): the hall and a row of columns under a pediment (drawn by the scene).
+    b('temple', 98, 10, 22, 12, 6, { color: 0xf1e9d8, sign: 'GREEK TEMPLE' }),
+    ...[-10, -6, 6, 10].map(dx => b('column', 98 + dx, 18.5, 1.2, 1.2, 6, { color: 0xffffff })),
+    // Clock Square and radio tower (scenery for now).
     b('tower', 0, -8, 8, 8, 14, { color: 0xd8c99b, sign: 'CLOCK SQUARE' }),
     b('tower', 115, 55, 4, 4, 22, { color: 0xc0c0c0, sign: 'RADIO' }),
-    b('building', -112, 58, 22, 16, 6, { color: 0x6c757d, sign: 'POWER STATION' }),
     // Trees (trunks block; the crown is drawn by the scene).
     ...[[-30, 60], [30, 60], [-75, 20], [75, 20], [-120, -100], [120, -110], [-5, -60], [10, 40], [-90, 100], [95, 95],
-        [-130, 10], [130, -20], [-40, -110], [40, -115], [0, 80], [-60, 40], [60, 40]].map(([x, z]) => b('tree', x, z, 1, 1, 3)),
+        [-130, 10], [130, -20], [-40, -110], [40, -115], [0, 80], [-70, 44], [70, 44]].map(([x, z]) => b('tree', x, z, 1, 1, 3)),
 ];
 
 export const ISLAND = {
@@ -268,6 +274,17 @@ export const ISLAND = {
             slots: [-88, -80, -72, -64, -56, -48, -40, -32].map(x => ({ x, z: -60 })) },
         { id: 'market', subject: 'svt', sign: 'MARKET',
             slots: [40, 50, 60, 70, 80, 90].map(x => ({ x, z: -50 })) },
+        // These two fill on both sides of the sign first: a beacon's label would hide it.
+        { id: 'temple', subject: 'histoire', sign: 'GREEK TEMPLE',
+            slots: [90, 106, 82, 114, 98].map(x => ({ x, z: 28 })) },
+        { id: 'power', subject: 'physique', sign: 'POWER STATION',
+            slots: [-120, -104, -96, -88, -112].map(x => ({ x, z: 74 })) },
+    ],
+    // Flat strips the scene paints on the ground: from the harbour to every district.
+    roads: [
+        { x: 0, z: 40, w: 8, d: 150 }, { x: -40, z: -60, w: 110, d: 8 }, { x: 45, z: -50, w: 110, d: 8 },
+        { x: 0, z: 104, w: 120, d: 8 }, { x: -60, z: 40, w: 8, d: 120 }, { x: 60, z: 40, w: 8, d: 120 },
+        { x: 88, z: 28, w: 64, d: 8 }, { x: -92, z: 74, w: 72, d: 8 },
     ],
     hideout: { x: -18, z: 103 },
     chips: [
@@ -289,16 +306,20 @@ export const ISLAND = {
 // The district a subject's beacons go to: its own, or the market for a subject that has none yet.
 const districtOf = (subject) => ISLAND.districts.find(d => d.subject === subject) ?? ISLAND.districts.find(d => d.id === 'market');
 
-// One beacon per lesson, in catalog order, in its subject's district; a lesson beyond the slots gets none.
+// One beacon per lesson, in catalog order, in its subject's district. When that district is full the lesson takes the
+// first slot left elsewhere, so a new lesson always shows up; only a full island leaves one without a beacon.
 export function beaconsFor(catalog) {
-    const used = new Map();
-    const out = [];
+    const free = new Map(ISLAND.districts.map(d => [d.id, d.slots.slice()]));
+    const take = (lesson, id) => ({ lessonId: lesson.id, district: id, ...free.get(id).shift() });
+    const placed = new Map();
     for (const lesson of catalog) {
-        const d = districtOf(lesson.subject);
-        const n = used.get(d.id) ?? 0;
-        if (n >= d.slots.length) continue;
-        used.set(d.id, n + 1);
-        out.push({ lessonId: lesson.id, district: d.id, ...d.slots[n] });
+        const { id } = districtOf(lesson.subject);
+        if (free.get(id).length) placed.set(lesson.id, take(lesson, id));
     }
-    return out;
+    for (const lesson of catalog) {
+        if (placed.has(lesson.id)) continue;
+        const spare = ISLAND.districts.find(d => free.get(d.id).length);
+        if (spare) placed.set(lesson.id, take(lesson, spare.id));
+    }
+    return catalog.filter(l => placed.has(l.id)).map(l => placed.get(l.id));
 }

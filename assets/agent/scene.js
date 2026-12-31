@@ -206,17 +206,24 @@ export function createScene(canvas) {
         water.rotation.x = -Math.PI / 2;
         water.position.y = -0.6;
         world.add(ground, sand, water);
-        // Roads: from the harbour to the academy, the market and the square.
-        const roads = [
-            { x: 0, z: 40, w: 8, d: 150 }, { x: -40, z: -60, w: 110, d: 8 }, { x: 45, z: -50, w: 110, d: 8 },
-            { x: 0, z: 104, w: 120, d: 8 }, { x: -60, z: 10, w: 8, d: 60 }, { x: 60, z: 10, w: 8, d: 60 },
-        ];
-        const roadMesh = boxes(roads.map(r => ({ ...r, y: -0.98, h: 1 })), { color: 0xd9d2c3 });
+        const roadMesh = boxes(island.roads.map(r => ({ ...r, y: -0.98, h: 1 })), { color: 0xd9d2c3 });
         world.add(roadMesh);
         const bodies = island.solids.filter(b => b.kind !== 'tree');
         world.add(boxes(bodies, { colorOf: (b) => b.color ?? (b.kind === 'crate' ? 0xb07a43 : 0xcfd6e0) }));
         const roofs = bodies.filter(b => ['building', 'hideout'].includes(b.kind)).map(b => ({ x: b.x, z: b.z, y: b.h, w: b.w + 0.6, d: b.d + 0.6, h: 0.35, color: 0x3d405b }));
         world.add(boxes(roofs, { color: 0x3d405b }));
+        // A temple: a flat roof over the hall and its columns, and a triangular pediment on top.
+        for (const t of bodies.filter(b => b.kind === 'temple')) {
+            const stone = lambert(0xf7f1e3);
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(t.w + 3, 0.8, t.d + 5), stone);
+            roof.position.set(t.x, t.h + 0.4, t.z + 1.8);
+            // A 3-sided cylinder on its side, one edge up, squashed to a low gable.
+            const gable = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, t.d + 5, 3), lambert(0xc8553d));
+            gable.rotation.set(-Math.PI / 2, 0, 0);
+            gable.scale.set((t.w + 3) / Math.sqrt(3), 1, 2.4);
+            gable.position.set(t.x, t.h + 0.8 + 1.2, t.z + 1.8);
+            world.add(roof, gable);
+        }
         const trees = island.solids.filter(b => b.kind === 'tree');
         if (trees.length) {
             world.add(boxes(trees.map(t => ({ ...t, w: 0.5, d: 0.5, h: 2.2 })), { color: 0x7a5230 }));

@@ -2,6 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { TILE, LAYOUTS, parseLayout, validateLayout, ISLAND, beaconsFor } from '../assets/agent/levels.js';
 import { PLAYER, groundAt } from '../assets/agent/world.js';
+import { SUBJECTS } from '../assets/lessons/index.js';
 
 const replaceAt = (rows, x, y, ch) => rows.map((r, j) => (j === y ? r.slice(0, x) + ch + r.slice(x + 1) : r));
 
@@ -103,11 +104,26 @@ describe('island', () => {
         const beacons = beaconsFor([{ id: 'a', subject: 'en' }, { id: 's', subject: 'svt' }, { id: 'b', subject: 'en' }]);
         assert.deepEqual(beacons.map(b => [b.lessonId, b.district, b.x]), [['a', 'academy', -88], ['s', 'market', 40], ['b', 'academy', -80]]);
     });
-    test('beaconsFor_MoreLessonsThanSlots_GivesNoBeaconToTheRest', () => {
-        const catalog = Array.from({ length: 10 }, (_, i) => ({ id: `l${i}`, subject: 'en' }));
+    test('beaconsFor_SubjectWithItsOwnDistrict_GoesThere', () => {
+        const beacons = beaconsFor([{ id: 'h', subject: 'histoire' }, { id: 'p', subject: 'physique' }, { id: 'x', subject: 'francais' }]);
+        assert.deepEqual(beacons.map(b => [b.lessonId, b.district]), [['h', 'temple'], ['p', 'power'], ['x', 'market']]);
+    });
+    test('beaconsFor_DistrictFull_TakesASlotElsewhereWithoutPushingAnyoneOut', () => {
+        const catalog = [...Array.from({ length: 10 }, (_, i) => ({ id: `l${i}`, subject: 'en' })), { id: 's', subject: 'svt' }];
         const beacons = beaconsFor(catalog);
-        assert.equal(beacons.length, 8);
-        assert.equal(beacons.some(b => b.lessonId === 'l8'), false);
+        assert.deepEqual(beacons.map(b => b.lessonId), catalog.map(l => l.id));
+        assert.deepEqual(beacons.slice(7).map(b => b.district), ['academy', 'market', 'market', 'market']);
+        assert.equal(beacons.at(-1).x, 40); // the market's own lesson keeps the first slot
+        assert.equal(new Set(beacons.map(b => `${b.x},${b.z}`)).size, beacons.length);
+    });
+    test('beaconsFor_MoreLessonsThanTheIslandHolds_GivesNoBeaconToTheRest', () => {
+        const slots = ISLAND.districts.reduce((n, d) => n + d.slots.length, 0);
+        const beacons = beaconsFor(Array.from({ length: slots + 2 }, (_, i) => ({ id: `l${i}`, subject: 'en' })));
+        assert.equal(beacons.length, slots);
+    });
+    test('beaconsFor_ShippedLessons_AllGetABeacon', () => {
+        const catalog = Object.entries(SUBJECTS).flatMap(([subject, ids]) => ids.map(id => ({ id, subject })));
+        assert.equal(beaconsFor(catalog).length, catalog.length);
     });
     test('TILE_IsTwoMetres', () => {
         assert.equal(TILE, 2);

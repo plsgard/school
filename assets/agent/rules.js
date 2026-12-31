@@ -162,15 +162,15 @@ export function finishMission(state, { lessonId, stars, runCredits, runXp = 0, t
 }
 
 // lessons: [{ id, exam, need, recordable }]. Only a lesson with a recorded run possible today (recordable: the
-// beacon's mission-or-training test) can be a priority. At most 3, maybe none: a test within 7 days first (soonest
-// first), then the most to work on.
+// beacon's mission-or-training test) can be a priority. Every test within 7 days (soonest first), then the most to
+// work on up to 3 in all; maybe none.
 export function pickPriority(lessons, today) {
     const t = dayNumber(today);
     const until = (l) => (l.exam ? dayNumber(l.exam) - t : Infinity);
     const open = lessons.filter(l => l.recordable);
     const soon = open.filter(l => until(l) >= 0 && until(l) <= 7).sort((a, b) => until(a) - until(b));
     const others = open.filter(l => !soon.includes(l)).sort((a, b) => b.need - a.need);
-    return [...soon, ...others].slice(0, 3).map(l => l.id);
+    return [...soon, ...others].slice(0, Math.max(3, soon.length)).map(l => l.id);
 }
 
 export function buy(state, id) {

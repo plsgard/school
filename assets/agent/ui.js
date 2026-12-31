@@ -46,6 +46,12 @@ export function createHud() {
         locks: (i, total, label = '🔒') => set('lockCount', `${label} ${i}${NBSP}/${NBSP}${total}`),
         alarm: (n) => set('alarm', n ? `🚨 ${'▮'.repeat(n)}${'▯'.repeat(3 - n)}` : '🚨 ▯▯▯', n ? `alarm${n > 1 ? ` alarm${n}` : ''}` : ''),
         gadget(text) { $('gadgetInfo').hidden = !text; $('gadgetInfo').textContent = text ?? ''; },
+        // zones: [{ emoji, label, color (0xrrggbb), lit }], none = no legend.
+        zones(consigne, zones = []) {
+            $('zones').hidden = !zones.length;
+            $('zones').replaceChildren(...(zones.length ? [el('span', {}, consigne)] : []), ...zones.map(z => el('span',
+                { class: `zone${z.lit ? ' lit' : ''}`, style: `--zone: #${z.color.toString(16).padStart(6, '0')}` }, `${z.emoji ?? ''} ${z.label}`.trim())));
+        },
         sound: (on) => { $('soundBtn').textContent = on ? '🔊' : '🔇'; },
     };
 }

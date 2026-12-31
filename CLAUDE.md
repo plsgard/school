@@ -41,7 +41,7 @@ See [`README.md`](README.md) for run/deploy/test basics, the iPad setup, deck au
 │   │   │                            #   lesson-generators.js, lesson-play.js, lesson-report.js, today.js, clock.js
 │   │   └── decks/                   # index.js (LESSON_FILES, DECK_FILES) + one JSON per lesson / deck
 │   ├── lessons/                     # other subjects: index.js (SUBJECTS, LESSON_LADDER, validateLesson), qa.js,
-│   │                                #   <subject>/<id>.json (one lesson per file, e.g. svt/alimentation-humaine.json)
+│   │                                #   <subject>/<id>.json (one lesson per file, e.g. svt/cellules.json, histoire/cites-grecques.json)
 │   ├── agent/                       # Agent L: missions.js, rules.js, levels.js, world.js (pure, tested); scene.js,
 │   │                                #   input.js, locks.js, ui.js, sound.js, app.js, agent.css
 │   ├── vendor/three/                # three.js 0.187.0 ES module build, LICENSE, README (version, sha256)

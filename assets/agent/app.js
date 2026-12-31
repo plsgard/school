@@ -132,8 +132,8 @@ function recordableToday(lesson, track, day, hasVoice) {
     return !!type && M.canRecord({ lesson, type, ...track, today: day, hasVoice });
 }
 
-// The day's priority beacons (at most 3, maybe none), chosen once a day among the lessons with a recorded run
-// possible today: a test within a week, then the most to work on.
+// The day's priority beacons, chosen once a day among the lessons with a recorded run possible today: every test
+// within a week, then the most to work on up to 3 in all (maybe none).
 function ensurePriority(day) {
     game = R.rollDay(game, day);
     if (game.priority.day === day) return;
@@ -332,8 +332,8 @@ function startMission({ lesson, type, training, srs, learn, hasVoice, day }) {
     app.screen = 'mission';
     scene.showRoom(parsed, type);
     if (type === 'sort') {
-        const cats = mission.m.cards[0]?.deck.cats ?? [];
-        assignZones(cats);
+        const deck = mission.m.cards[0]?.deck;
+        assignZones(deck?.cats ?? [], deck?.consigne ?? '');
     }
     placeAt(mission.respawn);
     const first = parsed.locks[0] ?? parsed.dispenser ?? parsed.exit;
@@ -465,10 +465,11 @@ function afterLock(res) {
 const ZONE_COLORS = [0xff6b6b, 0x4f8cff, 0x37d67a, 0xffc93c];
 
 // The group's categories take the layout's zones in order; the zones left over are fenced off.
-function assignZones(cats) {
-    const key = cats.map(c => c.id).join(',');
+function assignZones(cats, consigne) {
+    const key = [consigne, ...cats.map(c => c.id)].join(',');
     if (key === mission.zoneKey) return;
     mission.zoneKey = key;
+    mission.zoneConsigne = consigne;
     mission.zoneCats = mission.parsed.zones.map((z, i) => cats[i] ?? null);
     mission.fences = mission.parsed.zones.filter((z, i) => !cats[i])
         .flatMap(z => z.tiles.map(t => ({ ...cellCenter(t), w: 2, d: 2, h: 1.2 })));
@@ -482,6 +483,7 @@ function drawZones() {
             fence: cat ? [] : z.tiles.map(t => ({ ...cellCenter(t), w: 2, d: 2, h: 1.2 })),
             lines: cat ? [{ text: cat.emoji ?? '', size: 70, emoji: true }, { text: cat.label, size: 52 }] : null };
     }));
+    hud.zones(mission.zoneConsigne, mission.zoneCats.map((cat, i) => cat && { ...cat, color: ZONE_COLORS[i % ZONE_COLORS.length], lit: mission.litZone === i }).filter(Boolean));
 }
 
 const sameCell = (a, b) => a && b && a.x === b.x && a.y === b.y;
@@ -528,7 +530,7 @@ function takeNewCrate() {
     mission.m = m;
     if (m.done) { allDoorsOpen(); toast(`Toutes les caisses sont rangées${NBSP}! File vers la sortie.`); return; }
     const ex = M.exerciseFor(m.step, { cards: mission.lesson.cards });
-    assignZones(ex.cats);
+    assignZones(ex.cats, ex.consigne);
     mission.sort = { ex, phase: 'carried', wrong: null, t0: Date.now() };
     mission.lastZone = zoneAt(cellOf(app.player.x, app.player.z));
     sound.play('pick');
@@ -617,6 +619,7 @@ function backToHub(lessonId) {
     mission = null;
     solidsKey = '';
     hud.mission(false);
+    hud.zones('');
     app.screen = 'hub';
     showHub();
     const b = beacons.find(x => x.lessonId === lessonId);

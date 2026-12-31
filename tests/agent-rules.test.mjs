@@ -191,6 +191,16 @@ describe('priority', () => {
         const ids = pickPriority(['a', 'b', 'c', 'd'].map((id, i) => ({ id, exam: null, need: i + 1, recordable: true })), TODAY);
         assert.deepEqual(ids, ['d', 'c', 'b']);
     });
+    test('pickPriority_FourTestsWithinAWeek_KeepsThemAllSoonestFirst', () => {
+        const ids = pickPriority([
+            { id: 'en', exam: '2026-11-22', need: 1, recordable: true },
+            { id: 'svt', exam: '2026-11-21', need: 2, recordable: true },
+            { id: 'histoire', exam: '2026-11-23', need: 3, recordable: true },
+            { id: 'physique', exam: null, need: 9, recordable: true },
+            { id: 'svt2', exam: '2026-11-24', need: 4, recordable: true },
+        ], TODAY);
+        assert.deepEqual(ids, ['svt', 'en', 'histoire', 'svt2']);
+    });
     test('pickPriority_PastExam_IsNotSoon', () => {
         assert.deepEqual(pickPriority([{ id: 'a', exam: '2026-11-13', need: 1, recordable: true }, { id: 'b', exam: null, need: 2, recordable: true }], TODAY), ['b', 'a']);
     });
